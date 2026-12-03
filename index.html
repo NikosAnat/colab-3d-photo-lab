@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LithoLab coLab</title>
-<meta name="description" content="LithoLab από το coLab Makerspace: φτιάξε κηροπήγιο lithophane με τις φωτογραφίες σου και κατέβασε το STL για 3D εκτύπωση.">
+<title>3D Photo Lab</title>
+<meta name="description" content="3D Photo Lab από το coLab Makerspace: κηροπήγια και στολίδια από τις φωτογραφίες σου, έτοιμα για 3D εκτύπωση.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -39,7 +39,7 @@ body{background:var(--bg);color:var(--ink);font:15px/1.5 Commissioner,system-ui,
 .v3 .no3d{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--mute)}
 .pill{font:600 14px Commissioner,system-ui,sans-serif;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 .pill[aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:#2a1700}
-.ed{position:relative;border-radius:10px;overflow:hidden;background:#000;touch-action:none}
+.ed{position:relative;border-radius:10px;overflow:hidden;background:#000;touch-action:none;margin:0 auto;max-width:100%}
 .ed canvas{display:block;width:100%;height:auto}
 .pane{position:absolute;border:1px dashed rgba(255,255,255,.5);cursor:move}
 .pane.on{border:2px solid var(--amber)}
@@ -96,6 +96,18 @@ footer{padding:16px max(3vw,16px) 28px;color:var(--mute);font-size:13px;border-t
 .led{width:32px;height:32px;border-radius:50%;border:2px solid transparent;padding:0;cursor:pointer;background:var(--c);box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)}
 .led[data-k=rgb]{background:conic-gradient(#ff4b3e,#ffd24d,#4fe08a,#4d8dff,#b46bff,#ff4b3e)}
 .led[aria-pressed=true]{border-color:#fff}
+body.orn .only-candle,body:not(.orn) .only-orn,body:not(.paint) .only-paint,body.paint .no-paint{display:none!important}
+.mode{margin:0;min-width:260px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.shapes.k5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.seg.k2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg.k3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pal{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:center;margin-top:8px;font-size:14px}
+.pal input[type=color],.fc input{width:40px;height:32px;padding:0;border:1px solid var(--line);border-radius:8px;background:none;cursor:pointer}
+.pal input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--red);height:24px;margin:0}
+.fc{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px}
+ol.swaps{margin:8px 0 0;padding:0;list-style:none;font-size:14px;display:grid;gap:4px;font-variant-numeric:tabular-nums}
+ol.swaps li{display:flex;align-items:center;gap:8px}
+.sw{width:16px;height:16px;border-radius:4px;border:1px solid var(--line);flex:none}
 .side .foot{color:var(--mute);font-size:12px;margin:16px 0 0}
 @media(min-width:961px){
 html,body{height:100%}
@@ -103,8 +115,7 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 .app{flex:1;min-height:0;width:100%;grid-template-rows:minmax(0,1fr);padding-bottom:16px}
 .stage{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:hidden}
 .v3{flex:1 1 auto;height:auto;min-height:260px}
-.ed{flex:none;max-height:32vh}
-.ed canvas{max-height:32vh;object-fit:fill}
+.ed{flex:none}
 .side{overflow-y:auto;min-height:0;padding-right:10px;margin-right:-10px;scrollbar-width:thin}
 }
 @media(max-width:960px){.app{grid-template-columns:minmax(0,1fr)}.stage{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;gap:8px}.v3{height:34vh;min-height:220px}.stage>.note{display:none}}
@@ -113,7 +124,8 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 </head>
 <body>
 <header class="top">
-  <div class="brand"><h1>Litho<b>Lab</b></h1><span>κηροπήγια lithophane · coLab Makerspace</span></div>
+  <div class="brand"><h1>3D Photo <b>Lab</b></h1><span>coLab Makerspace</span></div>
+  <div class="seg mode" id="mode" role="group" aria-label="Τι φτιάχνουμε"><button data-m="candle" aria-pressed="true">Κηροπήγιο</button><button data-m="orn" aria-pressed="false">Στολίδι</button></div>
   <div class="dl"><p class="msg" id="msg" role="status"></p><button class="btn main" id="export">Λήψη STL</button></div>
 </header>
 
@@ -122,15 +134,16 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
     <div class="v3" id="v3">
       <canvas id="v3c" aria-label="Τρισδιάστατη προεπισκόπηση. Σύρε για περιστροφή."></canvas>
       <div class="bar">
-        <button class="pill" id="litBtn" aria-pressed="true">Φως αναμμένο</button>
-        <div class="leds" id="leds" role="group" aria-label="Χρώμα LED"></div>
+        <button class="pill no-paint" id="litBtn" aria-pressed="true">Φως αναμμένο</button>
+        <div class="leds no-paint" id="leds" role="group" aria-label="Χρώμα LED"></div>
         <span class="spec" id="spec"></span>
       </div>
     </div>
     <div class="ed" id="ed"><canvas id="edc"></canvas></div>
     <div class="views">
+      <span class="no-paint" style="display:contents">
       <button class="pill" id="vLit" aria-pressed="true">Με φως</button>
-      <button class="pill" id="vGray" aria-pressed="false">Πάχος</button>
+      <button class="pill" id="vGray" aria-pressed="false">Πάχος</button></span>
       <small id="panelSize"></small>
     </div>
     <p class="note">Σύρε για μετακίνηση, ρόδα για ζουμ, διπλό κλικ ή ρίξε αρχείο για να αλλάξεις φωτογραφία.</p>
@@ -139,9 +152,17 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
   <aside class="side">
     <div class="sec">
       <h2>Σχήμα</h2>
-      <div class="shapes k4" id="shapeSec"></div>
-      <div class="shapes k3" id="shapeProf"></div>
-      <p class="note" id="shapeNote"></p>
+      <div class="only-candle">
+        <div class="shapes k4" id="shapeSec"></div>
+        <div class="shapes k3" id="shapeProf"></div>
+        <p class="note" id="shapeNote"></p>
+      </div>
+      <div class="only-orn">
+        <div class="shapes k5" id="ornShapes"></div>
+        <div class="seg k2" id="tech" style="margin-top:10px"><button data-t="litho">Lithophane</button><button data-t="paint">Χρωματιστό</button></div>
+        <p class="note" id="techNote"></p>
+        <div id="ornRows"></div>
+      </div>
     </div>
 
     <div class="sec">
@@ -155,6 +176,17 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
       <p class="sample" id="sampleNote">Δείγμα: οι αρχικές εικόνες είναι ζωγραφισμένες από το πρόγραμμα.</p>
     </div>
 
+    <div class="sec only-paint">
+      <h2>Χρώματα νήματος</h2>
+      <div class="seg k3" id="ncol"></div>
+      <div id="palRows"></div>
+      <label class="fc"><input type="color" id="fcol"> Πλαίσιο και κρίκος</label>
+      <h2 style="margin-top:16px">Αλλαγές νήματος</h2>
+      <ol class="swaps" id="swaps"></ol>
+      <div class="btns"><button class="btn" id="copySwaps">Αντιγραφή λίστας</button></div>
+      <p class="note">Στρώση 0,08 mm (πρώτη 0,16 mm). Στην προεπισκόπηση του Bambu Studio πρόσθεσε αλλαγή νήματος σε κάθε ύψος της λίστας.</p>
+    </div>
+
     <div class="sec">
       <h2>Εικόνα</h2>
       <div id="adj"></div>
@@ -164,13 +196,13 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 
     <div class="sec">
       <h2>Κείμενο</h2>
-      <label class="check"><input type="checkbox" id="txtOn"> Κείμενο στη βάση</label>
+      <label class="check"><input type="checkbox" id="txtOn"> <span class="only-candle">Κείμενο στη βάση</span><span class="only-orn">Κείμενο κάτω από τη φωτογραφία</span></label>
       <label class="field" for="txt"><input id="txt" maxlength="60" aria-label="Κείμενο"></label>
       <div id="txtRows"></div>
-      <label class="check"><input type="checkbox" id="rep"> Επανάληψη γύρω-γύρω</label>
+      <label class="check only-candle"><input type="checkbox" id="rep"> Επανάληψη γύρω-γύρω</label>
     </div>
 
-    <div class="sec">
+    <div class="sec only-candle">
       <h2>Μέγεθος, κερί και καπάκι</h2>
       <div id="dims"></div>
       <label class="check"><input type="checkbox" id="floorOn"> Βάση για LED κερί</label>
@@ -182,7 +214,7 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
     <details class="adv">
       <summary>Προχωρημένα</summary>
       <div id="adv"></div>
-      <div id="lidRows"></div>
+      <div id="lidRows" class="only-candle"></div>
       <div class="row"><label for="res">Λεπτομέρεια αρχείου</label></div>
       <div class="field"><select id="res"><option value="0.5">Γρήγορη, 0,5 mm</option><option value="0.4">Κανονική, 0,4 mm</option><option value="0.3">Υψηλή, 0,3 mm</option></select></div>
       <dl class="facts" id="facts"></dl>
@@ -191,14 +223,18 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
     <details class="adv">
       <summary>Οδηγίες εκτύπωσης</summary>
       <ul class="tips">
-        <li>Λευκό PLA, όρθιο, όπως το βλέπεις στην προεπισκόπηση.</li>
-        <li>Γέμισμα 100% (ή αρκετά τοιχώματα), στρώση 0,12 mm.</li>
-        <li>Brim 5 mm, χαμηλή ταχύτητα στα εξωτερικά τοιχώματα.</li>
-        <li>Το καπάκι βγαίνει δίπλα, ανάποδα. Για χωριστή εκτύπωση: δεξί κλικ, «Split to objects».</li>
-        <li>Μέσα μόνο LED κερί, ποτέ πραγματική φλόγα.</li>
+        <li class="only-candle">Λευκό PLA, όρθιο, όπως το βλέπεις στην προεπισκόπηση.</li>
+        <li class="only-candle">Γέμισμα 100% (ή αρκετά τοιχώματα), στρώση 0,12 mm.</li>
+        <li class="only-candle">Brim 5 mm, χαμηλή ταχύτητα στα εξωτερικά τοιχώματα.</li>
+        <li class="only-candle">Το καπάκι βγαίνει δίπλα, ανάποδα. Για χωριστή εκτύπωση: δεξί κλικ, «Split to objects».</li>
+        <li class="only-candle">Μέσα μόνο LED κερί, ποτέ πραγματική φλόγα.</li>
+        <li class="only-orn">Τα στολίδια τυπώνονται ξαπλωτά, όπως είναι στο αρχείο, με την εικόνα προς τα πάνω.</li>
+        <li class="only-orn no-paint">Lithophane: λευκό PLA, γέμισμα 100%, στρώση 0,12 mm. Κρέμασέ το μπροστά από τα λαμπάκια του δέντρου.</li>
+        <li class="only-paint">Χρωματιστό: στρώση 0,08 mm, γέμισμα 100%, και άλλαξε νήμα στα ύψη της λίστας. Με AMS οι αλλαγές γίνονται αυτόματα.</li>
+        <li class="only-orn">Αν δεν σου κάνουν όλα μαζί στο αρχείο: δεξί κλικ, «Split to objects».</li>
       </ul>
     </details>
-    <p class="foot">LithoLab · coLab Makerspace, Μουρούζη 51, Πάτρα. Οι φωτογραφίες σου μένουν στον υπολογιστή σου, τίποτα δεν ανεβαίνει πουθενά.</p>
+    <p class="foot">3D Photo Lab · coLab Makerspace, Μουρούζη 51, Πάτρα. Οι φωτογραφίες σου μένουν στον υπολογιστή σου, τίποτα δεν ανεβαίνει πουθενά.</p>
   </aside>
 </main>
 
@@ -277,12 +313,19 @@ function sample(k){
   return c;
 }
 
+/* ---------- ornament constants ---------- */
+const ORN={ball:{name:'Μπάλα'},star:{name:'Αστέρι'},tree:{name:'Δέντρο'},heart:{name:'Καρδιά'},house:{name:'Σπιτάκι'}};
+const PAL={2:['#1b1b1b','#f4f4f4'],3:['#1b1b1b','#8c8c8c','#f4f4f4'],4:['#1b1b1b','#5f5f5f','#a8a8a8','#f4f4f4']};
+const THR={2:[0.5],3:[0.33,0.66],4:[0.25,0.5,0.75]};
+const PREV_O=0.35;
+const isOrn=()=>S.mode==='orn',isPaint=()=>isOrn()&&S.orn.tech==='paint';
+
 /* ---------- state ---------- */
 const ADJ0={b:0,c:10,g:1,s:0.6,auto:true};
-const S={sec:'circle',prof:'straight',layout:3,sel:0,panels:[0,1,2,3,4,5].map(k=>({img:sample(k%4),zoom:1,ox:0,oy:0,own:false})),
+const S={mode:'candle',orn:{shape:'ball',w:70,tech:'litho',frame:4,ncol:3,pal:[...PAL[3]],thr:[...THR[3]],fc:'#9b1c24',base:0.4,span:1.2,ftop:0.8,lh:0.08},sec:'circle',prof:'straight',layout:3,sel:0,panels:[0,1,2,3,4,5].map(k=>({img:sample(k%4),zoom:1,ox:0,oy:0,own:false})),
   adj:{...ADJ0},txt:{on:true,s:'Καλά Χριστούγεννα 2026',h:10,rep:false},
   dim:{d:80,h:100,tmin:0.8,tmax:3,rim:3,res:0.4},cand:{on:true,c:38,p:20},lid:{on:false,c:0.3},led:'warm',lit:true,view:'lit'};
-const np=()=>sides()||S.layout;
+const np=()=>S.mode==='orn'?S.layout:(sides()||S.layout);
 
 const ADJ=[['b','Φωτεινότητα',-40,40,1,v=>(v>0?'+':'')+v],['c','Αντίθεση',-30,80,1,v=>(v>0?'+':'')+v],['g','Μεσαίοι τόνοι',0.5,2,0.05,v=>v.toFixed(2)],['s','Ευκρίνεια',0,2,0.1,v=>v.toFixed(1)]];
 const DIM=[['d','Πλάτος',60,120,1,v=>v+' mm'],['h','Ύψος',60,150,1,v=>v+' mm']];
@@ -434,6 +477,16 @@ function stl(M){
 let CRC=null;
 function crc32(u){if(!CRC){CRC=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;CRC[n]=c>>>0;}}
   let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function zipFiles(files){
+  const parts=[],cds=[];let off=0;const date=((2026-1980)<<9)|(12<<5)|1;
+  for(const f of files){const nm=new TextEncoder().encode(f.name),data=typeof f.data==='string'?new TextEncoder().encode(f.data):f.data,crc=crc32(data),L=new DataView(new ArrayBuffer(30)),C=new DataView(new ArrayBuffer(46));
+    L.setUint32(0,0x04034b50,true);L.setUint16(4,20,true);L.setUint16(6,0x0800,true);L.setUint16(12,date,true);L.setUint32(14,crc,true);L.setUint32(18,data.length,true);L.setUint32(22,data.length,true);L.setUint16(26,nm.length,true);
+    C.setUint32(0,0x02014b50,true);C.setUint16(4,20,true);C.setUint16(6,20,true);C.setUint16(8,0x0800,true);C.setUint16(14,date,true);C.setUint32(16,crc,true);C.setUint32(20,data.length,true);C.setUint32(24,data.length,true);C.setUint16(28,nm.length,true);C.setUint32(42,off,true);
+    parts.push(L,nm,data);cds.push(C,nm);off+=30+nm.length+data.length;}
+  const cdSize=cds.reduce((a,x)=>a+(x.byteLength),0),E=new DataView(new ArrayBuffer(22));
+  E.setUint32(0,0x06054b50,true);E.setUint16(8,files.length,true);E.setUint16(10,files.length,true);E.setUint32(12,cdSize,true);E.setUint32(16,off,true);
+  return new Blob([...parts,...cds,E],{type:'application/zip'});
+}
 function zip(name,data){
   const nm=new TextEncoder().encode(name),crc=crc32(data),L=new DataView(new ArrayBuffer(30)),C=new DataView(new ArrayBuffer(46)),E=new DataView(new ArrayBuffer(22)),date=((2026-1980)<<9)|(12<<5)|1;
   L.setUint32(0,0x04034b50,true);L.setUint16(4,20,true);L.setUint16(12,date,true);L.setUint32(14,crc,true);L.setUint32(18,data.length,true);L.setUint32(22,data.length,true);L.setUint16(26,nm.length,true);
@@ -454,6 +507,7 @@ function litRGB(v){const w=lum(v);return [w*LEDC[0],w*LEDC[1],w*LEDC[2]];}
 /* ---------- editor strip ---------- */
 const edc=$('edc'),ed=$('ed');let HM=null;
 function drawEditor(m){
+  ed.style.width='100%';edc.style.width='100%';edc.style.height='auto';
   edc.width=m.W;edc.height=m.R;const x=edc.getContext('2d'),img=x.createImageData(m.W,m.R),D=S.dim;
   for(let i=0;i<m.t.length;i++){let r,g,b;
     if(S.view==='lit'){[r,g,b]=litRGB(glowOf(m.t[i]));r*=255;g*=255;b*=255;}
@@ -479,7 +533,8 @@ ed.addEventListener('dragover',e=>{e.preventDefault();const pn=e.target.closest(
 ed.addEventListener('dragleave',()=>ed.querySelectorAll('.pane').forEach(el=>el.classList.remove('drag')));
 ed.addEventListener('drop',e=>{e.preventDefault();const pn=e.target.closest('.pane');ed.querySelectorAll('.pane').forEach(el=>el.classList.remove('drag'));if(!pn)return;const f=e.dataTransfer.files&&e.dataTransfer.files[0];if(f){S.sel=+pn.dataset.p;loadFile(f,S.sel);}});
 function clampP(p){
-  if(!HM||!HM.ranges[p])return;const P=S.panels[p],[x0,x1]=HM.ranges[p],ap=(x1-x0)/HM.ni,ia=P.img.width/P.img.height;
+  let ap;if(isOrn()){if(!OG)return;ap=OG.bw/OG.bh;}else{if(!HM||!HM.ranges[p])return;const [x0,x1]=HM.ranges[p];ap=(x1-x0)/HM.ni;}
+  const P=S.panels[p],ia=P.img.width/P.img.height;
   const lx=(Math.max(1,ia/ap)*P.zoom-1)/2,ly=(Math.max(1,ap/ia)*P.zoom-1)/2;
   P.ox=Math.max(-lx,Math.min(lx,P.ox));P.oy=Math.max(-ly,Math.min(ly,P.oy));
 }
@@ -494,9 +549,9 @@ function renderShapes(){
 }
 $('shapeSec').addEventListener('click',e=>{const b=e.target.closest('.shape');if(!b)return;S.sec=b.dataset.k;if(S.sel>=np())S.sel=0;renderShapes();renderLayout();renderChips();schedule();});
 $('shapeProf').addEventListener('click',e=>{const b=e.target.closest('.shape');if(!b)return;S.prof=b.dataset.k;renderShapes();schedule();});
-function renderLayout(){const N=sides();
+function renderLayout(){const N=isOrn()?0:sides();
   $('layout').innerHTML=[1,2,3,4].map(n=>`<button aria-pressed="${!N&&n===S.layout}" data-n="${n}" ${N?'disabled':''}>${n}</button>`).join('');
-  $('layout').hidden=!!N;$('layoutNote').hidden=!N;$('layoutNote').textContent=N?`Μία φωτογραφία σε κάθε πλευρά (${N}).`:'';}
+  $('layout').hidden=!!N;$('layoutNote').hidden=!N&&!isOrn();$('layoutNote').textContent=N?`Μία φωτογραφία σε κάθε πλευρά (${N}).`:isOrn()?'Πόσα στολίδια: ένα για κάθε φωτογραφία, όλα στο ίδιο αρχείο.':'';}
 $('layout').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;S.layout=+b.dataset.n;if(S.sel>=np())S.sel=0;renderLayout();renderChips();schedule();});
 function renderChips(){
   const host=$('chips');host.innerHTML='';
@@ -529,9 +584,11 @@ $('txt').value=S.txt.s;$('txt').addEventListener('input',e=>{S.txt.s=e.target.va
 $('rep').checked=S.txt.rep;$('rep').addEventListener('change',e=>{S.txt.rep=e.target.checked;schedule();});
 $('floorOn').checked=S.cand.on;$('floorOn').addEventListener('change',e=>{S.cand.on=e.target.checked;$('candleRows').hidden=!S.cand.on;schedule();});
 $('res').value=String(S.dim.res);$('res').addEventListener('change',e=>{S.dim.res=+e.target.value;facts();});
-const setView=v=>{S.view=v;$('vLit').setAttribute('aria-pressed',v==='lit');$('vGray').setAttribute('aria-pressed',v!=='lit');if(HM)drawEditor(HM);};
+const redraw=()=>{if(isOrn()){if(OG)drawOrn(OG);}else if(HM)drawEditor(HM);};
+const refresh3D=()=>{if(isOrn()){if(OG)update3DOrn(OG,OM);}else if(HM)update3D(HM,MP);};
+const setView=v=>{S.view=v;$('vLit').setAttribute('aria-pressed',v==='lit');$('vGray').setAttribute('aria-pressed',v!=='lit');redraw();};
 $('vLit').addEventListener('click',()=>setView('lit'));$('vGray').addEventListener('click',()=>setView('gray'));
-$('litBtn').addEventListener('click',()=>{S.lit=!S.lit;$('litBtn').setAttribute('aria-pressed',S.lit);$('litBtn').textContent=S.lit?'Φως αναμμένο':'Φως σβηστό';if(HM)update3D(HM,MP);});
+$('litBtn').addEventListener('click',()=>{S.lit=!S.lit;$('litBtn').setAttribute('aria-pressed',S.lit);$('litBtn').textContent=S.lit?'Φως αναμμένο':'Φως σβηστό';refresh3D();});
 
 function facts(){
   if(!HM)return;const D=S.dim,m=HM,sf=PROF[S.prof].f;
@@ -549,7 +606,7 @@ function facts(){
 }
 
 /* ---------- 3D ---------- */
-let G=null,MP=null,VOL=0;
+let G=null,MP=null,VOL=0,OG=null,OM=null;
 function init3D(){
   if(!window.THREE){const n=document.createElement('div');n.className='no3d';n.textContent='Η τρισδιάστατη προεπισκόπηση χρειάζεται σύνδεση στο internet. Η εικόνα και η εξαγωγή δουλεύουν κανονικά.';$('v3').appendChild(n);return;}
   const cv=$('v3c'),r=new THREE.WebGLRenderer({canvas:cv,antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));
@@ -558,14 +615,16 @@ function init3D(){
   const lit=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}),off=new THREE.MeshStandardMaterial({color:0xf3efe8,roughness:0.6,metalness:0,side:THREE.DoubleSide});
   const flame=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),new THREE.MeshBasicMaterial({color:0xffc66b}));flame.scale.set(4,7,4);grp.add(flame);
   const lidLit=new THREE.MeshBasicMaterial({color:0x8a5a3a,side:THREE.DoubleSide});
-  G={r,scene,cam,grp,spin,lit,off,lidLit,flame,mesh:null,lidM:null,idle:0};
+  const paint=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.75,metalness:0,side:THREE.DoubleSide});
+  const back=new THREE.Mesh(new THREE.CircleGeometry(1,64),new THREE.MeshBasicMaterial({color:0xffc98f,transparent:true,opacity:0.5}));back.visible=false;grp.add(back);
+  G={r,scene,cam,grp,spin,lit,off,lidLit,paint,back,flame,mesh:null,lidM:null,idle:0};
   const ro=new ResizeObserver(()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();});ro.observe($('v3'));
   let d=null;
   cv.addEventListener('pointerdown',e=>{d={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';});
   cv.addEventListener('pointermove',e=>{if(!d)return;spin.rotation.y+=(e.clientX-d.x)*0.01;spin.rotation.x=Math.max(-0.6,Math.min(0.8,spin.rotation.x+(e.clientY-d.y)*0.006));d={x:e.clientX,y:e.clientY};G.idle=performance.now();});
   const up=()=>{d=null;cv.style.cursor='grab';};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   let lastEd=0;const loop=()=>{const now=performance.now();if(!reduce&&!d&&now-G.idle>2500)spin.rotation.y+=0.004;
-    if(S.led==='rgb'&&S.lit&&!reduce){LEDC=hslRGB((now/12000)%1);applyLed();if(HM&&S.view==='lit'&&now-lastEd>150){lastEd=now;drawEditor(HM);}}r.render(scene,cam);requestAnimationFrame(loop);};loop();
+    if(S.led==='rgb'&&S.lit&&!reduce){LEDC=hslRGB((now/12000)%1);applyLed();if(S.view==='lit'&&!isPaint()&&now-lastEd>150){lastEd=now;redraw();}}r.render(scene,cam);requestAnimationFrame(loop);};loop();
 }
 function update3D(m,M){
   if(!G)return;const geo=new THREE.BufferGeometry();
@@ -580,21 +639,136 @@ function update3D(m,M){
     const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.BufferAttribute(p,3));lg.setIndex(new THREE.BufferAttribute(L.idx,1));lg.computeVertexNormals();
     G.lidM=new THREE.Mesh(lg,S.lit?G.lidLit:G.off);G.lidM.rotation.x=-Math.PI/2;G.grp.add(G.lidM);}
   G.mesh=new THREE.Mesh(geo,S.lit?G.lit:G.off);G.mesh.rotation.x=-Math.PI/2;G.grp.add(G.mesh);
-  G.grp.position.y=-m.h/2;G.flame.position.set(0,Math.min(m.h*0.8,(S.cand.on?FLOOR+(S.cand.p>=3?S.cand.p:0):0)+25),0);G.flame.visible=S.lit;
+  G.grp.position.set(0,-m.h/2,0);G.back.visible=false;G.flame.position.set(0,Math.min(m.h*0.8,(S.cand.on?FLOOR+(S.cand.p>=3?S.cand.p:0):0)+25),0);G.flame.visible=S.lit;
   applyLed();const bg=S.lit?'#111012':getComputedStyle($('v3')).backgroundColor;G.scene.background=new THREE.Color(bg);
   const dist=Math.max(S.dim.d*1.15,m.h)*2.5;G.cam.position.set(0,m.h*0.22,dist);G.cam.lookAt(0,0,0);
 }
 
-function applyLed(){if(!G)return;G.lit.color.setRGB(LEDC[0],LEDC[1],LEDC[2]);G.flame.material.color.setRGB(Math.min(1,LEDC[0]*1.1),Math.min(1,LEDC[1]*1.1),Math.min(1,LEDC[2]*1.1));G.lidLit.color.setRGB(LEDC[0]*0.42,LEDC[1]*0.42,LEDC[2]*0.42);}
+function applyLed(){if(!G)return;G.lit.color.setRGB(LEDC[0],LEDC[1],LEDC[2]);G.flame.material.color.setRGB(Math.min(1,LEDC[0]*1.1),Math.min(1,LEDC[1]*1.1),Math.min(1,LEDC[2]*1.1));G.lidLit.color.setRGB(LEDC[0]*0.42,LEDC[1]*0.42,LEDC[2]*0.42);G.back.material.color.setRGB(LEDC[0],LEDC[1],LEDC[2]);}
 function renderLeds(){$('leds').innerHTML=LEDS.map(([k,n,c])=>`<button class="led" data-k="${k}" style="--c:${c}" aria-pressed="${k===S.led}" aria-label="${n}" title="${n}"></button>`).join('');}
 function setLed(k){S.led=k;const L=LEDS.find(x=>x[0]===k);LEDC=hexRGB(L[2]);renderLeds();
-  if(!S.lit){S.lit=true;$('litBtn').setAttribute('aria-pressed','true');$('litBtn').textContent='Φως αναμμένο';if(HM)update3D(HM,MP);}
-  applyLed();if(HM)drawEditor(HM);}
+  if(!S.lit){S.lit=true;$('litBtn').setAttribute('aria-pressed','true');$('litBtn').textContent='Φως αναμμένο';refresh3D();}
+  applyLed();redraw();}
 $('leds').addEventListener('click',e=>{const b=e.target.closest('.led');if(b)setLed(b.dataset.k);});
+
+function ornSVG(k,R){
+  const f=v=>(v*R).toFixed(2),poly=pts=>'M'+pts.map(([x,y])=>f(x)+' '+f(y)).join('L')+'Z';let body,extra='',top;
+  if(k==='ball'){body=`M${f(-1)} 0A${f(1)} ${f(1)} 0 1 0 ${f(1)} 0A${f(1)} ${f(1)} 0 1 0 ${f(-1)} 0Z`;extra=poly([[-0.15,-1.08],[0.15,-1.08],[0.15,-0.9],[-0.15,-0.9]]);top=-1.08*R;}
+  else if(k==='star'){const p=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?0.5:1;p.push([r*Math.cos(a),r*Math.sin(a)+0.1]);}body=poly(p);top=-0.9*R;}
+  else if(k==='tree'){body=poly([[0,-1],[0.42,-0.42],[0.24,-0.42],[0.6,0.18],[0.36,0.18],[0.82,0.78],[-0.82,0.78],[-0.36,0.18],[-0.6,0.18],[-0.24,-0.42],[-0.42,-0.42]]);extra=poly([[-0.15,0.74],[0.15,0.74],[0.15,1],[-0.15,1]]);top=-R;}
+  else if(k==='heart'){body=`M0 ${f(0.95)}C${f(-1.15)} ${f(0.15)} ${f(-0.95)} ${f(-1.05)} 0 ${f(-0.5)}C${f(0.95)} ${f(-1.05)} ${f(1.15)} ${f(0.15)} 0 ${f(0.95)}Z`;top=-0.5*R;}
+  else{body=poly([[0,-1],[0.88,-0.2],[0.88,0.9],[-0.88,0.9],[-0.88,-0.2]]);top=-R;}
+  return {body,extra,top};
+}
+function iconOrn(k){const s=ornSVG(k,40);return `<svg viewBox="-50 -56 100 106" aria-hidden="true"><path d="${s.body}${s.extra}"/><circle cx="0" cy="${(s.top-6).toFixed(1)}" r="5" fill="none" stroke="currentColor" stroke-width="5"/></svg>`;}
+function composeBox(P,w,h){
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);
+  const im=P.img,s=Math.max(w/im.width,h/im.height)*P.zoom,dw=im.width*s,dh=im.height*s;x.drawImage(im,(w-dw)/2+P.ox*w,(h-dh)/2+P.oy*h,dw,dh);
+  const d=x.getImageData(0,0,w,h).data,L=new Float32Array(w*h);for(let i=0;i<L.length;i++)L[i]=(0.2126*d[i*4]+0.7152*d[i*4+1]+0.0722*d[i*4+2])/255;return L;
+}
+function ornHeights(){const D=S.dim,o=S.orn;
+  if(o.tech==='paint'){const top=o.base+o.span;return {val:l=>o.base+o.span*l,frame:top+o.ftop,top};}
+  return {val:l=>D.tmax-(D.tmax-D.tmin)*l,frame:D.tmax+0.6};}
+function ornGrid(p,res){
+  const o=S.orn,R=o.w/2,sh=ornSVG(o.shape,R),bx0=-R-1.5,by0=sh.top-8,bx1=R+1.5,by1=R*1.02+1.5;
+  const cols=Math.ceil((bx1-bx0)/res),rows=Math.ceil((by1-by0)/res),N=cols*rows;
+  const c=document.createElement('canvas');c.width=cols;c.height=rows;const x=c.getContext('2d',{willReadFrequently:true});
+  x.setTransform(1/res,0,0,1/res,-bx0/res,-by0/res);x.fillStyle='#fff';
+  x.fill(new Path2D(sh.body));const bd=x.getImageData(0,0,cols,rows).data;
+  if(sh.extra)x.fill(new Path2D(sh.extra));const ly=sh.top-1.5;x.beginPath();x.arc(0,ly,4.5,0,7);x.fill();
+  x.globalCompositeOperation='destination-out';x.beginPath();x.arc(0,ly-0.8,1.8,0,7);x.fill();x.globalCompositeOperation='source-over';
+  const ad=x.getImageData(0,0,cols,rows).data,mask=new Uint8Array(N),dist=new Float32Array(N);
+  for(let i=0;i<N;i++){mask[i]=ad[i*4+3]>127?1:0;dist[i]=bd[i*4+3]>127?1e9:0;}
+  const S2=Math.SQRT2;
+  for(let r=0;r<rows;r++)for(let k=0;k<cols;k++){const i=r*cols+k;if(!dist[i])continue;let d=dist[i];
+    if(k>0)d=Math.min(d,dist[i-1]+1);if(r>0){d=Math.min(d,dist[i-cols]+1);if(k>0)d=Math.min(d,dist[i-cols-1]+S2);if(k<cols-1)d=Math.min(d,dist[i-cols+1]+S2);}dist[i]=d;}
+  for(let r=rows-1;r>=0;r--)for(let k=cols-1;k>=0;k--){const i=r*cols+k;if(!dist[i])continue;let d=dist[i];
+    if(k<cols-1)d=Math.min(d,dist[i+1]+1);if(r<rows-1){d=Math.min(d,dist[i+cols]+1);if(k<cols-1)d=Math.min(d,dist[i+cols+1]+S2);if(k>0)d=Math.min(d,dist[i+cols-1]+S2);}dist[i]=d;}
+  const fw=o.frame/res;let wx0=cols,wy0=rows,wx1=-1,wy1=-1;
+  for(let i=0;i<N;i++)if(mask[i]&&dist[i]>fw&&dist[i]<1e8){mask[i]=2;const r=i/cols|0,k=i%cols;if(k<wx0)wx0=k;if(k>wx1)wx1=k;if(r<wy0)wy0=r;if(r>wy1)wy1=r;}
+  if(wx1<0){wx0=wy0=0;wx1=wy1=1;}
+  const bw=wx1-wx0+1,bh=wy1-wy0+1,L=adjust(composeBox(S.panels[p],bw,bh),bw,bh);
+  if(S.txt.on&&S.txt.s.trim()){const nt=Math.max(4,Math.min(Math.round(S.txt.h*0.8/res),Math.floor(bh*0.22))),Lt=textBand(bw,nt),y0=Math.round(bh*0.74);
+    for(let j=0;j<nt&&y0+j<bh;j++)for(let i=0;i<bw;i++)L[(y0+j)*bw+i]=Lt[j*bw+i];}
+  const T=ornHeights(),H=new Float32Array(N);
+  for(let i=0;i<N;i++){if(!mask[i])continue;if(mask[i]===2){const r=(i/cols|0)-wy0,k=i%cols-wx0;H[i]=T.val(L[r*bw+k]);}else H[i]=T.frame;}
+  return {cols,rows,res,bx0,by0,mask,H,wx0,wy0,bw,bh,cx:(bx0+bx1)/2,cy:(by0+by1)/2,w:bx1-bx0,h:by1-by0};
+}
+function paintPal(){const o=S.orn;return {pc:o.pal.map(hexRGB),fc:hexRGB(o.fc)};}
+function paintIdx(h){const o=S.orn;if(h>o.base+o.span+1e-4)return -1;let k=0;for(let i=0;i<o.thr.length;i++)if(h>=o.base+o.span*o.thr[i]-1e-6)k=i+1;return k;}
+function ornMesh(g,dx,dy,withCol){
+  const {cols,rows,res,bx0,by0,mask,H}=g,N=cols*rows,q=new Uint8Array(N);
+  for(let r=0;r<rows-1;r++)for(let k=0;k<cols-1;k++){const i=r*cols+k;if(mask[i]&&mask[i+1]&&mask[i+cols]&&mask[i+cols+1])q[i]=1;}
+  for(let pass=0;pass<3;pass++)for(let r=0;r<rows-2;r++)for(let k=0;k<cols-2;k++){const i=r*cols+k;
+    if(q[i]&&q[i+cols+1]&&!q[i+1]&&!q[i+cols])q[i+cols+1]=0;
+    if(q[i+1]&&q[i+cols]&&!q[i]&&!q[i+cols+1])q[i+cols]=0;}
+  const Q=(k,r)=>k>=0&&r>=0&&k<cols-1&&r<rows-1&&q[r*cols+k]===1;
+  const vid=new Int32Array(N).fill(-1);let nv=0,nq=0,nb=0;
+  for(let r=0;r<rows-1;r++)for(let k=0;k<cols-1;k++){if(!Q(k,r))continue;nq++;
+    for(const j of [r*cols+k,r*cols+k+1,(r+1)*cols+k,(r+1)*cols+k+1])if(vid[j]<0)vid[j]=nv++;
+    nb+=(!Q(k-1,r))+(!Q(k,r+1))+(!Q(k+1,r))+(!Q(k,r-1));}
+  const pos=new Float32Array(nv*6),col=withCol?new Float32Array(nv*6):null,PP=withCol&&isPaint()?paintPal():null;
+  for(let i=0;i<N;i++){const v=vid[i];if(v<0)continue;const r=i/cols|0,k=i%cols,X=dx+bx0+(k+0.5)*res,Y=dy-(by0+(r+0.5)*res),t=v*3,b=(v+nv)*3;
+    pos[t]=X;pos[t+1]=Y;pos[t+2]=H[i];pos[b]=X;pos[b+1]=Y;pos[b+2]=0;
+    if(col){let c;if(PP){const ix=paintIdx(H[i]);c=ix<0?PP.fc:PP.pc[ix];col[b]=PP.pc[0][0];col[b+1]=PP.pc[0][1];col[b+2]=PP.pc[0][2];}
+      else{const w=lum(glowOf(H[i]));c=[w,w,w];col[b]=col[b+1]=col[b+2]=w;}
+      col[t]=c[0];col[t+1]=c[1];col[t+2]=c[2];}}
+  const idx=new Uint32Array((4*nq+2*nb)*3);let n=0;const T=(a,b,c)=>{idx[n++]=a;idx[n++]=b;idx[n++]=c;};
+  const W=(u,v)=>{T(u,u+nv,v+nv);T(u,v+nv,v);};
+  for(let r=0;r<rows-1;r++)for(let k=0;k<cols-1;k++){if(!Q(k,r))continue;const i=r*cols+k,a=vid[i],b=vid[i+1],d=vid[i+cols],c=vid[i+cols+1];
+    T(a,d,c);T(a,c,b);T(a+nv,c+nv,d+nv);T(a+nv,b+nv,c+nv);
+    if(!Q(k-1,r))W(a,d);if(!Q(k,r+1))W(d,c);if(!Q(k+1,r))W(c,b);if(!Q(k,r-1))W(b,a);}
+  return {pos,idx,nv:2*nv,col};
+}
+function swapList(){const o=S.orn,up=z=>Math.ceil(z/o.lh-1e-6)*o.lh,L=[[0,o.pal[0],'Χρώμα 1 (βάση)']];
+  o.thr.forEach((t,i)=>L.push([up(o.base+o.span*t),o.pal[i+1],'Χρώμα '+(i+2)]));L.push([up(o.base+o.span),o.fc,'Πλαίσιο']);return L;}
+const mm2=v=>v.toFixed(2).replace('.',',');
+function swapText(){return 'PhotoLab · αλλαγές νήματος\nΣτρώση 0,08 mm (πρώτη στρώση 0,16 mm)\n\n'+swapList().map(([z,c,n])=>`${mm2(z)} mm  →  ${n}  ${c}`).join('\n')+'\n';}
+function renderSwaps(){if(!isPaint())return;$('swaps').innerHTML=swapList().map(([z,c,n])=>`<li><span class="sw" style="background:${c}"></span><b>${mm2(z)} mm</b> ${n}</li>`).join('');}
+function renderPal(){const o=S.orn;
+  $('ncol').innerHTML=[2,3,4].map(n=>`<button aria-pressed="${n===o.ncol}" data-n="${n}">${n} χρώματα</button>`).join('');
+  $('palRows').innerHTML=o.pal.map((c,i)=>`<div class="pal"><input type="color" id="pc_${i}" value="${c}" aria-label="Χρώμα ${i+1}"><span>Χρώμα ${i+1}${i?'':' (βάση, σκούρο)'}</span>${i?`<input type="range" id="pt_${i}" min="0.05" max="0.95" step="0.01" value="${o.thr[i-1]}" aria-label="Από ποια φωτεινότητα ξεκινά το χρώμα ${i+1}">`:''}</div>`).join('');
+  $('fcol').value=o.fc;}
+function drawOrn(g){
+  ed.style.width='fit-content';edc.style.width='auto';edc.style.height='min(32vh,340px)';
+  edc.width=g.cols;edc.height=g.rows;const x=edc.getContext('2d'),img=x.createImageData(g.cols,g.rows),D=S.dim,PP=isPaint()?paintPal():null;
+  for(let i=0;i<g.H.length;i++){if(!g.mask[i])continue;let r,gg,b;
+    if(PP){const ix=paintIdx(g.H[i]),c=ix<0?PP.fc:PP.pc[ix];r=c[0]*255;gg=c[1]*255;b=c[2]*255;}
+    else if(S.view==='lit'){[r,gg,b]=litRGB(glowOf(g.H[i]));r*=255;gg*=255;b*=255;}
+    else{const v=255*Math.min(1,(g.H[i]-D.tmin)/(D.tmax-D.tmin));r=gg=b=255-v;}
+    img.data[i*4]=r;img.data[i*4+1]=gg;img.data[i*4+2]=b;img.data[i*4+3]=255;}
+  x.putImageData(img,0,0);
+  ed.querySelectorAll('.pane').forEach(e=>e.remove());
+  const e=document.createElement('div');e.className='pane on';e.dataset.p=S.sel;
+  Object.assign(e.style,{left:(g.wx0/g.cols*100)+'%',width:(g.bw/g.cols*100)+'%',top:(g.wy0/g.rows*100)+'%',height:(g.bh/g.rows*100)+'%'});
+  const s=document.createElement('span');s.textContent=(S.sel+1)+(S.panels[S.sel].own?'':' · δείγμα');e.appendChild(s);ed.appendChild(e);
+  $('panelSize').textContent=`Στολίδι ${S.sel+1}: ${g.w.toFixed(0)} × ${g.h.toFixed(0)} mm`;
+}
+function update3DOrn(g,M){
+  if(!G)return;const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.BufferAttribute(M.pos,3));geo.setIndex(new THREE.BufferAttribute(M.idx,1));geo.setAttribute('color',new THREE.BufferAttribute(M.col,3));geo.computeVertexNormals();
+  if(G.mesh){G.grp.remove(G.mesh);G.mesh.geometry.dispose();}
+  if(G.lidM){G.grp.remove(G.lidM);G.lidM.geometry.dispose();G.lidM=null;}
+  const lit=!isPaint()&&S.lit;
+  G.mesh=new THREE.Mesh(geo,isPaint()?G.paint:(S.lit?G.lit:G.off));G.mesh.rotation.x=0;G.grp.add(G.mesh);
+  G.grp.position.set(-g.cx,g.cy,-ornHeights().frame/2);G.flame.visible=false;
+  G.back.visible=lit;G.back.position.set(g.cx,-g.cy,-16);G.back.scale.setScalar(S.orn.w*0.7);
+  applyLed();G.scene.background=new THREE.Color(lit?'#111012':getComputedStyle($('v3')).backgroundColor);
+  const dist=Math.max(g.w,g.h)*2.7;G.cam.position.set(0,0,dist);G.cam.lookAt(0,0,0);
+}
+function factsOrn(){
+  const g=OG,gr=VOL/1000*1.24,res=S.dim.res/2,tris=4*(g.w/res)*(g.h/res)*0.75;
+  const rows=[['Μέγεθος στολιδιού',`${g.w.toFixed(0)} × ${g.h.toFixed(0)} mm`],['Παράθυρο φωτογραφίας',`${(g.bw*g.res).toFixed(0)} × ${(g.bh*g.res).toFixed(0)} mm`],['Πάχος, μέγιστο',mm2(ornHeights().frame)+' mm'],['PLA ανά στολίδι, περίπου',Math.max(1,Math.round(gr))+' g'],['Μέγεθος αρχείου, περίπου',(tris*50*np()/1048576).toFixed(0)+' MB']];
+  $('facts').innerHTML=rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');$('warn').innerHTML='';
+  $('spec').textContent=`${ORN[S.orn.shape].name} · ${isPaint()?'χρωματιστό':'lithophane'} · ${S.orn.w} mm · ${np()>1?np()+' στολίδια':'1 στολίδι'}`;
+}
 
 /* ---------- update loop ---------- */
 let pending=false;
-function schedule(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;HM=hmap(PREV);for(let p=0;p<np();p++)clampP(p);MP=mesh(HM);VOL=volume(MP)+(S.lid.on?volume(lidMesh(HM)):0);drawEditor(HM);update3D(HM,MP);facts();});}
+function schedule(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;
+  document.body.classList.toggle('orn',isOrn());document.body.classList.toggle('paint',isPaint());
+  if(isOrn()){if(S.sel>=np())S.sel=0;OG=ornGrid(S.sel,PREV_O);clampP(S.sel);OG=ornGrid(S.sel,PREV_O);OM=ornMesh(OG,0,0,true);VOL=volume(OM);drawOrn(OG);update3DOrn(OG,OM);factsOrn();renderSwaps();return;}
+  HM=hmap(PREV);for(let p=0;p<np();p++)clampP(p);MP=mesh(HM);VOL=volume(MP)+(S.lid.on?volume(lidMesh(HM)):0);drawEditor(HM);update3D(HM,MP);facts();});}
 
 /* ---------- export ---------- */
 let DL=null,inClaude=!!(window.claude&&window.claude.use);
@@ -603,16 +777,36 @@ function say(t,err){const m=$('msg');m.textContent=t;m.className='msg'+(err?' er
 $('export').addEventListener('click',async()=>{
   const b=$('export');b.disabled=true;say('Φτιάχνω το αρχείο…');await new Promise(r=>setTimeout(r,30));
   try{
-    const m=hmap(S.dim.res),data=stl(withLid(m,mesh(m))),base=`litholab-${S.sec}-${S.prof}${S.lid.on?'-kapaki':''}`;
+    let data,base,extra=[];
+    if(isOrn()){const r=S.dim.res/2;let M=null;for(let p=0;p<np();p++){const g=ornGrid(p,r),dx=(p%2)*(g.w+6),dy=-(p/2|0)*(g.h+6),m=ornMesh(g,dx,dy,false);M=M?merge(M,m,0):m;}
+      data=stl(M);base=`3d-photo-lab-stolidi-${S.orn.shape}-${S.orn.tech}-x${np()}`;if(isPaint())extra=[{name:base+'-allages-nimatos.txt',data:swapText()}];}
+    else{const m=hmap(S.dim.res);data=stl(withLid(m,mesh(m)));base=`3d-photo-lab-${S.sec}-${S.prof}${S.lid.on?'-kapaki':''}`;}
     const mb=(data.length/1048576).toFixed(1);
-    if(DL){await DL.save({filename:base+'.zip',data:zip(base+'.stl',data)});say(`Έτοιμο: ${base}.zip (${mb} MB). Αποσυμπίεσέ το και άνοιξε το STL στο Bambu Studio.`);}
+    if(DL){await DL.save({filename:base+'.zip',data:zipFiles([{name:base+'.stl',data},...extra])});say(`Έτοιμο: ${base}.zip (${mb} MB). Αποσυμπίεσέ το και άνοιξε το STL στο Bambu Studio.`);}
     else if(inClaude){say('Η λήψη δεν είναι διαθέσιμη σε αυτή την προβολή. Άνοιξε το πρόγραμμα από τον υπολογιστή του εργαστηρίου.',true);}
-    else{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type:'model/stl'}));a.href=u;a.download=base+'.stl';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);say(`Έτοιμο: ${base}.stl (${mb} MB). Άνοιξέ το στο Bambu Studio.`);}
+    else{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type:'model/stl'}));a.href=u;a.download=base+'.stl';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);say(`Έτοιμο: ${base}.stl (${mb} MB). Άνοιξέ το στο Bambu Studio.${extra.length?' Οι αλλαγές νήματος είναι στη λίστα δεξιά.':''}`);}
   }catch(e){say(e&&e.code==='declined'?'Η λήψη ακυρώθηκε.':'Κάτι πήγε στραβά στην εξαγωγή. Δοκίμασε μικρότερη λεπτομέρεια.',true);}
   b.disabled=false;
 });
 
-renderShapes();renderLayout();renderChips();init3D();setLed('warm');schedule();
+const ORNROWS=[['w','Μέγεθος',45,100,1,v=>v+' mm'],['frame','Πλαίσιο',2,8,0.5,v=>v.toFixed(1)+' mm']];
+sliders('ornRows',ORNROWS,S.orn,'o_');
+function renderOrn(){const o=S.orn;
+  $('ornShapes').innerHTML=Object.keys(ORN).map(k=>`<button class="shape" data-k="${k}" aria-pressed="${k===o.shape}">${iconOrn(k)}<span>${ORN[k].name}</span></button>`).join('');
+  $('tech').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===o.tech));
+  $('techNote').textContent=o.tech==='paint'?'Η φωτογραφία βγαίνει σε 2–4 χρώματα νήματος και φαίνεται χωρίς φως, όπως μια ζωγραφιά.':'Λευκό στολίδι που αποκαλύπτει τη φωτογραφία όταν έχει φως από πίσω.';}
+function setMode(m){S.mode=m;$('mode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));if(S.sel>=np())S.sel=0;renderLayout();renderChips();renderOrn();schedule();}
+$('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m);});
+$('ornShapes').addEventListener('click',e=>{const b=e.target.closest('.shape');if(!b)return;S.orn.shape=b.dataset.k;renderOrn();schedule();});
+$('tech').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.orn.tech=b.dataset.t;renderOrn();schedule();});
+$('ncol').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.n,o=S.orn;o.ncol=n;o.pal=[...PAL[n]];o.thr=[...THR[n]];renderPal();schedule();});
+$('palRows').addEventListener('input',e=>{const t=e.target,o=S.orn;
+  if(t.id.startsWith('pc_')){o.pal[+t.id.slice(3)]=t.value;}
+  else if(t.id.startsWith('pt_')){const i=+t.id.slice(3)-1;let v=+t.value;const lo=i?o.thr[i-1]+0.03:0.05,hi=i<o.thr.length-1?o.thr[i+1]-0.03:0.95;v=Math.max(lo,Math.min(hi,v));o.thr[i]=v;t.value=v;}
+  schedule();});
+$('fcol').addEventListener('input',e=>{S.orn.fc=e.target.value;schedule();});
+$('copySwaps').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(swapText());say('Η λίστα αντιγράφηκε.');}catch(e){say('Η αντιγραφή δεν επιτρέπεται εδώ. Σημείωσε τα ύψη από τη λίστα.',true);}});
+renderShapes();renderOrn();renderPal();renderLayout();renderChips();init3D();setLed('warm');schedule();
 [1,2,3,4,5,6].forEach((n,p)=>{const im=new Image();im.onload=()=>{
   const k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
   const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);try{x.getImageData(0,0,1,1);}catch(e){return;}
