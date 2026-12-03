@@ -789,11 +789,21 @@ function frmGrid(p,res){
   return {cols,rows,res,bx0,by0,mask,H,wx0,wy0,bw,bh,cx:0,cy:0,w:d.Wp,h:d.Hp};
 }
 function boxes(B){
-  const pos=new Float32Array(B.length*24),idx=new Uint32Array(B.length*36);
-  const F=[0,2,1,0,3,2,4,5,6,4,6,7,0,1,5,0,5,4,3,7,6,3,6,2,0,4,7,0,7,3,1,2,6,1,6,5];
-  B.forEach(([x0,x1,y0,y1,z0,z1],b)=>{[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]].forEach((v,i)=>pos.set(v,(b*8+i)*3));
-    F.forEach((v,i)=>idx[b*36+i]=b*8+v);});
-  return {pos,idx,nv:B.length*8};
+  /* union of axis-aligned boxes as ONE closed solid: rectilinear grid, outer faces only */
+  const ax=k=>[...new Set(B.flatMap(b=>[b[k],b[k+1]]))].sort((a,b)=>a-b),X=ax(0),Y=ax(2),Z=ax(4),nx=X.length-1,ny=Y.length-1,nz=Z.length-1;
+  const full=new Uint8Array(nx*ny*nz),C=(i,j,k)=>i>=0&&j>=0&&k>=0&&i<nx&&j<ny&&k<nz&&full[(k*ny+j)*nx+i]===1;
+  for(let k=0;k<nz;k++)for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x=(X[i]+X[i+1])/2,y=(Y[j]+Y[j+1])/2,z=(Z[k]+Z[k+1])/2;
+    if(B.some(b=>x>b[0]&&x<b[1]&&y>b[2]&&y<b[3]&&z>b[4]&&z<b[5]))full[(k*ny+j)*nx+i]=1;}
+  const vm=new Map(),P=[],I=[],V=(i,j,k)=>{const key=(k*(ny+1)+j)*(nx+1)+i;let v=vm.get(key);if(v===undefined){v=P.length/3;vm.set(key,v);P.push(X[i],Y[j],Z[k]);}return v;};
+  const Q=q=>{const [a,b,c,d]=q.map(t=>V(...t));I.push(a,b,c,a,c,d);};
+  for(let k=0;k<nz;k++)for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){if(!C(i,j,k))continue;
+    if(!C(i-1,j,k))Q([[i,j,k],[i,j,k+1],[i,j+1,k+1],[i,j+1,k]]);
+    if(!C(i+1,j,k))Q([[i+1,j,k],[i+1,j+1,k],[i+1,j+1,k+1],[i+1,j,k+1]]);
+    if(!C(i,j-1,k))Q([[i,j,k],[i+1,j,k],[i+1,j,k+1],[i,j,k+1]]);
+    if(!C(i,j+1,k))Q([[i,j+1,k],[i,j+1,k+1],[i+1,j+1,k+1],[i+1,j+1,k]]);
+    if(!C(i,j,k-1))Q([[i,j,k],[i,j+1,k],[i+1,j+1,k],[i+1,j,k]]);
+    if(!C(i,j,k+1))Q([[i,j,k+1],[i+1,j,k+1],[i+1,j+1,k+1],[i,j+1,k+1]]);}
+  return {pos:new Float32Array(P),idx:new Uint32Array(I),nv:P.length/3};
 }
 function frameMesh(){
   const d=frmDims(),{OW,OH,Wi,Hi,Wp,ci,Gs,D,lip}=d,bz=S.frm.bez,{F,R,t}=FR,w2=OW/2,i2=Wi/2,yb=bz-lip,zr=F+Gs,ri=Wp/2-1.5;
@@ -810,8 +820,8 @@ function update3DFrm(g,M){
   geo.setAttribute('position',new THREE.BufferAttribute(M.pos,3));geo.setIndex(new THREE.BufferAttribute(M.idx,1));geo.setAttribute('color',new THREE.BufferAttribute(M.col,3));geo.computeVertexNormals();
   dropMeshes();
   G.mesh=new THREE.Mesh(geo,S.lit?G.lit:G.off);G.mesh.rotation.set(0,0,0);G.mesh.position.set(0,0,-(FR.F+d.Gs)+0.4);G.grp.add(G.mesh);
-  if(S.frm.box){const F=frameMesh(),fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.BufferAttribute(F.pos,3));fg.setIndex(new THREE.BufferAttribute(F.idx,1));fg.computeVertexNormals();
-    G.frmMat.color.set(S.frm.fc);G.frameM=new THREE.Mesh(fg,G.frmMat);G.frameM.rotation.y=Math.PI;G.frameM.position.y=-d.OH/2;G.grp.add(G.frameM);}
+  if(S.frm.box){const F=frameMesh(),fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.BufferAttribute(F.pos,3));fg.setIndex(new THREE.BufferAttribute(F.idx,1));const fgf=fg.toNonIndexed();fg.dispose();fgf.computeVertexNormals();
+    G.frmMat.color.set(S.frm.fc);G.frameM=new THREE.Mesh(fgf,G.frmMat);G.frameM.rotation.y=Math.PI;G.frameM.position.y=-d.OH/2;G.grp.add(G.frameM);}
   G.grp.position.set(0,0,d.D/2);G.flame.visible=false;
   G.back.visible=S.lit;G.back.position.set(0,0,-(FR.F+d.Gs+FR.R+S.frm.dep*0.6));G.back.scale.set(d.ci*0.98,d.Hp/2,1);
   applyLed();G.scene.background=new THREE.Color(S.lit?'#111012':getComputedStyle($('v3')).backgroundColor);
