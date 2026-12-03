@@ -39,8 +39,8 @@ body{background:var(--bg);color:var(--ink);font:15px/1.5 Commissioner,system-ui,
 .v3 .no3d{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--mute)}
 .pill{font:600 14px Commissioner,system-ui,sans-serif;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 .pill[aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:#2a1700}
-.ed{position:relative;border-radius:10px;overflow:hidden;background:#000;touch-action:none;margin:0 auto;max-width:100%}
-.ed canvas{display:block;width:100%;height:auto}
+.ed{position:relative;border-radius:10px;overflow:hidden;background:#000;touch-action:none;margin:0 auto;width:fit-content;max-width:100%;flex:none}
+.ed canvas{display:block}
 .pane{position:absolute;border:1px dashed rgba(255,255,255,.5);cursor:move}
 .pane.on{border:2px solid var(--amber)}
 .pane span{position:absolute;left:6px;top:6px;background:rgba(0,0,0,.55);color:#fff;font-size:13px;padding:0 8px;border-radius:6px;white-space:nowrap}
@@ -113,8 +113,8 @@ ol.swaps li{display:flex;align-items:center;gap:8px}
 html,body{height:100%}
 body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 .app{flex:1;min-height:0;width:100%;grid-template-rows:minmax(0,1fr);padding-bottom:16px}
-.stage{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:hidden}
-.v3{flex:1 1 auto;height:auto;min-height:260px}
+.stage{display:flex;flex-direction:column;gap:12px;min-height:0;overflow-y:auto}
+.v3{flex:1 1 auto;height:auto;min-height:220px}
 .ed{flex:none}
 .side{overflow-y:auto;min-height:0;padding-right:10px;margin-right:-10px;scrollbar-width:thin}
 }
@@ -146,7 +146,7 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
       <button class="pill" id="vGray" aria-pressed="false">Πάχος</button></span>
       <small id="panelSize"></small>
     </div>
-    <p class="note">Σύρε για μετακίνηση, ρόδα για ζουμ, διπλό κλικ ή ρίξε αρχείο για να αλλάξεις φωτογραφία.</p>
+    <p class="note" style="margin:0">Σύρε για μετακίνηση, ρόδα για ζουμ, διπλό κλικ ή ρίξε αρχείο για άλλη φωτογραφία.</p>
   </section>
 
   <aside class="side">
@@ -506,14 +506,17 @@ function litRGB(v){const w=lum(v);return [w*LEDC[0],w*LEDC[1],w*LEDC[2]];}
 
 /* ---------- editor strip ---------- */
 const edc=$('edc'),ed=$('ed');let HM=null;
+function fitEd(){if(!edc.width)return;const st=ed.parentElement,desk=innerWidth>960,aw=st.clientWidth||edc.width,
+  mh=Math.max(120,innerHeight*(S.mode==='orn'?(desk?0.3:0.24):(desk?0.24:0.18))),k=Math.min(aw/edc.width,mh/edc.height);
+  edc.style.width=Math.floor(edc.width*k)+'px';edc.style.height=Math.floor(edc.height*k)+'px';}
+addEventListener('resize',fitEd);
 function drawEditor(m){
-  ed.style.width='100%';edc.style.width='100%';edc.style.height='auto';
   edc.width=m.W;edc.height=m.R;const x=edc.getContext('2d'),img=x.createImageData(m.W,m.R),D=S.dim;
   for(let i=0;i<m.t.length;i++){let r,g,b;
     if(S.view==='lit'){[r,g,b]=litRGB(glowOf(m.t[i]));r*=255;g*=255;b*=255;}
     else{const v=255*(m.t[i]-D.tmin)/(D.tmax-D.tmin);r=g=b=255-v;}
     img.data[i*4]=r;img.data[i*4+1]=g;img.data[i*4+2]=b;img.data[i*4+3]=255;}
-  x.putImageData(img,0,0);
+  x.putImageData(img,0,0);fitEd();
   ed.querySelectorAll('.pane').forEach(e=>e.remove());
   m.ranges.forEach(([x0,x1],p)=>{const e=document.createElement('div');e.className='pane'+(p===S.sel?' on':'');e.dataset.p=p;
     Object.assign(e.style,{left:(x0/m.W*100)+'%',width:((x1-x0)/m.W*100)+'%',top:(m.nr/m.R*100)+'%',height:(m.ni/m.R*100)+'%'});
@@ -730,14 +733,13 @@ function renderPal(){const o=S.orn;
   $('palRows').innerHTML=o.pal.map((c,i)=>`<div class="pal"><input type="color" id="pc_${i}" value="${c}" aria-label="Χρώμα ${i+1}"><span>Χρώμα ${i+1}${i?'':' (βάση, σκούρο)'}</span>${i?`<input type="range" id="pt_${i}" min="0.05" max="0.95" step="0.01" value="${o.thr[i-1]}" aria-label="Από ποια φωτεινότητα ξεκινά το χρώμα ${i+1}">`:''}</div>`).join('');
   $('fcol').value=o.fc;}
 function drawOrn(g){
-  ed.style.width='fit-content';edc.style.width='auto';edc.style.height='min(32vh,340px)';
   edc.width=g.cols;edc.height=g.rows;const x=edc.getContext('2d'),img=x.createImageData(g.cols,g.rows),D=S.dim,PP=isPaint()?paintPal():null;
   for(let i=0;i<g.H.length;i++){if(!g.mask[i])continue;let r,gg,b;
     if(PP){const ix=paintIdx(g.H[i]),c=ix<0?PP.fc:PP.pc[ix];r=c[0]*255;gg=c[1]*255;b=c[2]*255;}
     else if(S.view==='lit'){[r,gg,b]=litRGB(glowOf(g.H[i]));r*=255;gg*=255;b*=255;}
     else{const v=255*Math.min(1,(g.H[i]-D.tmin)/(D.tmax-D.tmin));r=gg=b=255-v;}
     img.data[i*4]=r;img.data[i*4+1]=gg;img.data[i*4+2]=b;img.data[i*4+3]=255;}
-  x.putImageData(img,0,0);
+  x.putImageData(img,0,0);fitEd();
   ed.querySelectorAll('.pane').forEach(e=>e.remove());
   const e=document.createElement('div');e.className='pane on';e.dataset.p=S.sel;
   Object.assign(e.style,{left:(g.wx0/g.cols*100)+'%',width:(g.bw/g.cols*100)+'%',top:(g.wy0/g.rows*100)+'%',height:(g.bh/g.rows*100)+'%'});
