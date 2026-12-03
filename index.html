@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LithoLab coLab</title>
+<meta name="description" content="LithoLab από το coLab Makerspace: φτιάξε κηροπήγιο lithophane με τις φωτογραφίες σου και κατέβασε το STL για 3D εκτύπωση.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE calm workshop tool; nothing on screen that isn't a control or the result
+   IDEA a lit candle holder on a clean white bench
+   PICTURE the live 3D lithophane, glowing, with the unrolled photo strip beneath it
+   COLOUR white ground, ink, coLab red only for actions and selections, candle amber for light
+   TYPE Commissioner 800 for the name, 400/600 for everything else
+   LAYOUT laptop: result left, one quiet column of settings right; phone: result first, then settings */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141011);--ink:light-dark(#1b1516,#f2ecea);--mute:light-dark(#76696a,#a99c9c);--red:light-dark(#9b1c24,#c4343c);--line:light-dark(#eee6e5,#2c2324);--soft:light-dark(#f7f3f2,#1f1819);--amber:#ffb84d;--stage:light-dark(#f3efed,#1c1617)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Commissioner,system-ui,sans-serif;overflow-x:clip}
+.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px max(3vw,16px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-right:auto}
+.brand h1{font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1;margin:0}
+.brand h1 b{color:var(--red);font-weight:800}
+.brand span{color:var(--mute);font-size:14px}
+.dl{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.msg{font-size:14px;color:var(--mute);margin:0;max-width:44ch}
+.msg.err{color:var(--red)}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:32px;padding:20px max(3vw,16px) 40px;max-width:1440px;margin:0 auto}
+.stage{display:grid;gap:14px;align-content:start}
+.v3{position:relative;height:clamp(320px,56vh,640px);border-radius:16px;overflow:hidden;background:var(--stage)}
+.v3 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.v3 .bar{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none}
+.v3 .bar>*{pointer-events:auto}
+.v3 .spec{margin-left:auto;background:rgba(0,0,0,.5);color:#fff;border-radius:999px;padding:6px 14px;font-size:13px;white-space:nowrap}
+.v3 .no3d{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--mute)}
+.pill{font:600 14px Commissioner,system-ui,sans-serif;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.pill[aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:#2a1700}
+.ed{position:relative;border-radius:10px;overflow:hidden;background:#000;touch-action:none}
+.ed canvas{display:block;width:100%;height:auto}
+.pane{position:absolute;border:1px dashed rgba(255,255,255,.5);cursor:move}
+.pane.on{border:2px solid var(--amber)}
+.pane span{position:absolute;left:6px;top:6px;background:rgba(0,0,0,.55);color:#fff;font-size:13px;padding:0 8px;border-radius:6px;white-space:nowrap}
+.pane.drag{background:rgba(255,184,77,.25)}
+.views{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.views small{color:var(--mute);font-size:13px;margin-left:auto}
+.side{align-content:start}
+.sec{padding:16px 0;border-top:1px solid var(--line)}
+.sec:first-child{border-top:0;padding-top:0}
+.sec h2{font-size:15px;font-weight:600;margin:0 0 10px}
+.note{color:var(--mute);font-size:13px;margin:8px 0 0}
+.shapes{display:grid;gap:6px}
+.shapes.k4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.shapes.k3{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:6px}
+.shape{display:grid;justify-items:center;gap:2px;padding:6px 2px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--mute);font:600 12px Commissioner,system-ui,sans-serif;cursor:pointer;min-height:44px}
+.shape svg{width:34px;height:34px;display:block}
+.shape svg path{fill:none;stroke:currentColor;stroke-width:5;stroke-linejoin:round}
+.shape:hover{color:var(--ink)}
+.shape[aria-pressed=true]{border-color:var(--red);color:var(--red);background:color-mix(in srgb,var(--red) 6%,var(--bg))}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--soft);border-radius:10px;padding:3px;gap:3px;margin-bottom:10px}
+.seg button{min-height:36px;border:0;border-radius:8px;background:transparent;color:var(--ink);font:600 14px Commissioner,system-ui,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.12);color:var(--red)}
+.seg button:disabled{opacity:.35;cursor:not-allowed}
+.chips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.chip{display:block;padding:0;border:2px solid transparent;border-radius:9px;background:none;cursor:pointer;position:relative}
+.chip canvas{width:100%;aspect-ratio:1;border-radius:7px;display:block;background:#000}
+.chip span{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.55);color:#fff;font:600 11px Commissioner,system-ui,sans-serif;padding:0 5px;border-radius:5px}
+.chip[aria-pressed=true]{border-color:var(--red)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;margin-top:8px}
+.row label{font-size:14px}
+.row output{font-size:14px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.row input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--red);height:26px;margin:0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btn{font:600 14px Commissioner,system-ui,sans-serif;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn.main{background:var(--red);border-color:var(--red);color:#fff;min-height:44px;padding:0 22px}
+.btn:disabled{opacity:.6;cursor:wait}
+.link{background:none;border:0;padding:0;color:var(--mute);font:14px Commissioner,system-ui,sans-serif;text-decoration:underline;cursor:pointer;min-height:32px}
+.check{display:flex;gap:10px;align-items:center;margin-top:8px;font-size:14px;cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--red);flex:none;margin:0}
+.field{display:block;margin-top:8px}
+.field input,.field select{font:16px Commissioner,system-ui,sans-serif;min-height:42px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+details.adv{border-top:1px solid var(--line);padding:14px 0}
+details.adv summary{font-weight:600;cursor:pointer;min-height:32px;display:flex;align-items:center}
+dl.facts{display:grid;grid-template-columns:auto auto;gap:2px 12px;margin:14px 0 0;font-size:13px}
+dl.facts dt{color:var(--mute)}
+dl.facts dd{margin:0;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+ul.tips{margin:12px 0 0;padding-left:18px;font-size:13px;color:var(--mute)}
+.warn{margin:8px 0 0;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--red) 10%,transparent);font-size:13px}
+.sample{font-size:12px;color:var(--mute);margin:8px 0 0}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+footer{padding:16px max(3vw,16px) 28px;color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
+@media(max-width:960px){.app{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.v3{height:340px}.v3 .spec{margin-left:0}.chips{grid-template-columns:repeat(3,minmax(0,1fr))}.views small{margin-left:0}.dl{width:100%}.dl .btn.main{flex:1}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><h1>Litho<b>Lab</b></h1><span>κηροπήγια lithophane · coLab Makerspace</span></div>
+  <div class="dl"><p class="msg" id="msg" role="status"></p><button class="btn main" id="export">Λήψη STL</button></div>
+</header>
+
+<main class="app">
+  <section class="stage">
+    <div class="v3" id="v3">
+      <canvas id="v3c" aria-label="Τρισδιάστατη προεπισκόπηση. Σύρε για περιστροφή."></canvas>
+      <div class="bar">
+        <button class="pill" id="litBtn" aria-pressed="true">Φως αναμμένο</button>
+        <span class="spec" id="spec"></span>
+      </div>
+    </div>
+    <div class="ed" id="ed"><canvas id="edc"></canvas></div>
+    <div class="views">
+      <button class="pill" id="vLit" aria-pressed="true">Με φως</button>
+      <button class="pill" id="vGray" aria-pressed="false">Πάχος</button>
+      <small id="panelSize"></small>
+    </div>
+    <p class="note">Σύρε για μετακίνηση, ρόδα για ζουμ, διπλό κλικ ή ρίξε αρχείο για να αλλάξεις φωτογραφία.</p>
+  </section>
+
+  <aside class="side">
+    <div class="sec">
+      <h2>Σχήμα</h2>
+      <div class="shapes k4" id="shapeSec"></div>
+      <div class="shapes k3" id="shapeProf"></div>
+      <p class="note" id="shapeNote"></p>
+    </div>
+
+    <div class="sec">
+      <h2>Φωτογραφίες</h2>
+      <div class="seg" id="layout"></div>
+      <p class="note" id="layoutNote" hidden></p>
+      <div class="chips" id="chips"></div>
+      <div class="row"><label for="zoom">Ζουμ</label><output id="zoomO"></output><input type="range" id="zoom" min="1" max="4" step="0.05"></div>
+      <div class="btns"><button class="btn" id="pick">Αλλαγή φωτογραφίας</button><button class="link" id="center">Επαναφορά θέσης</button></div>
+      <input type="file" id="file" accept="image/*" hidden>
+      <p class="sample" id="sampleNote">Δείγμα: οι αρχικές εικόνες είναι ζωγραφισμένες από το πρόγραμμα.</p>
+    </div>
+
+    <div class="sec">
+      <h2>Εικόνα</h2>
+      <div id="adj"></div>
+      <label class="check"><input type="checkbox" id="auto"> Αυτόματη ισορροπία τόνων</label>
+      <div class="btns"><button class="link" id="adjReset">Επαναφορά</button></div>
+    </div>
+
+    <div class="sec">
+      <h2>Κείμενο</h2>
+      <label class="check"><input type="checkbox" id="txtOn"> Κείμενο στη βάση</label>
+      <label class="field" for="txt"><input id="txt" maxlength="60" aria-label="Κείμενο"></label>
+      <div id="txtRows"></div>
+      <label class="check"><input type="checkbox" id="rep"> Επανάληψη γύρω-γύρω</label>
+    </div>
+
+    <div class="sec">
+      <h2>Μέγεθος, κερί και καπάκι</h2>
+      <div id="dims"></div>
+      <label class="check"><input type="checkbox" id="floorOn"> Βάση για LED κερί</label>
+      <div id="candleRows"></div>
+      <label class="check"><input type="checkbox" id="lidOn"> Καπάκι</label>
+      <div id="warn"></div>
+    </div>
+
+    <details class="adv">
+      <summary>Προχωρημένα</summary>
+      <div id="adv"></div>
+      <div id="lidRows"></div>
+      <div class="row"><label for="res">Λεπτομέρεια αρχείου</label></div>
+      <div class="field"><select id="res"><option value="0.5">Γρήγορη, 0,5 mm</option><option value="0.4">Κανονική, 0,4 mm</option><option value="0.3">Υψηλή, 0,3 mm</option></select></div>
+      <dl class="facts" id="facts"></dl>
+    </details>
+
+    <details class="adv">
+      <summary>Οδηγίες εκτύπωσης</summary>
+      <ul class="tips">
+        <li>Λευκό PLA, όρθιο, όπως το βλέπεις στην προεπισκόπηση.</li>
+        <li>Γέμισμα 100% (ή αρκετά τοιχώματα), στρώση 0,12 mm.</li>
+        <li>Brim 5 mm, χαμηλή ταχύτητα στα εξωτερικά τοιχώματα.</li>
+        <li>Το καπάκι βγαίνει δίπλα, ανάποδα. Για χωριστή εκτύπωση: δεξί κλικ, «Split to objects».</li>
+        <li>Μέσα μόνο LED κερί, ποτέ πραγματική φλόγα.</li>
+      </ul>
+    </details>
+  </aside>
+</main>
+<footer>LithoLab · coLab Makerspace, Μουρούζη 51, Πάτρα. Οι φωτογραφίες σου μένουν στον υπολογιστή σου, τίποτα δεν ανεβαίνει πουθενά.</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const PREV = 0.5, K = 1.4, RC = 3, FLOOR = 2, SOCK_H = 4, SOCK_W = 1.6, CLEAR = 0.6, LID_T = 2, LIP_H = 5, LIP_W = 1.6;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- shapes ---------- */
+const SEC={circle:{name:'Κύκλος'},wave:{name:'Κυματιστό'},square:{name:'Τετράγωνο',n:4},hex:{name:'Εξάγωνο',n:6}};
+const PROF={straight:{name:'Ίσιο',f:()=>1},barrel:{name:'Βαρελάκι',f:u=>1+0.12*Math.sin(Math.PI*u)},taper:{name:'Κωνικό',f:u=>1-0.3*u}};
+const sides=()=>SEC[S.sec].n||0;
+function dense(sec,a){
+  const P=[];
+  if(!SEC[sec].n){const w=sec==='wave'?0.05:0,n=8,M=2400;
+    for(let i=0;i<M;i++){const th=2*Math.PI*i/M,r=a*(1+w*Math.cos(n*th)),dr=-a*w*n*Math.sin(n*th),c=Math.cos(th),s=Math.sin(th);
+      const tx=dr*c-r*s,ty=dr*s+r*c,l=Math.hypot(tx,ty);P.push({x:r*c,y:r*s,nx:ty/l,ny:-tx/l,f:-2});}}
+  else{const N=SEC[sec].n,ac=a-RC,L=2*ac*Math.tan(Math.PI/N),vr=ac/Math.cos(Math.PI/N);
+    for(let k=0;k<N;k++){const ph=2*Math.PI*k/N,nx=Math.cos(ph),ny=Math.sin(ph);
+      for(let s=0;s<200;s++){const tau=-L/2+L*s/200;P.push({x:a*nx-tau*ny,y:a*ny+tau*nx,nx,ny,f:k});}
+      const vx=vr*Math.cos(ph+Math.PI/N),vy=vr*Math.sin(ph+Math.PI/N);
+      for(let s=0;s<40;s++){const ps=ph+(2*Math.PI/N)*s/40;P.push({x:vx+RC*Math.cos(ps),y:vy+RC*Math.sin(ps),nx:Math.cos(ps),ny:Math.sin(ps),f:-1});}}}
+  return P;
+}
+function resample(P,W){
+  const n=P.length,cum=new Float64Array(n+1);
+  for(let i=0;i<n;i++){const q=P[(i+1)%n];cum[i+1]=cum[i]+Math.hypot(q.x-P[i].x,q.y-P[i].y);}
+  const per=cum[n],o={x:new Float64Array(W),y:new Float64Array(W),nx:new Float64Array(W),ny:new Float64Array(W),f:new Int8Array(W),per};
+  let k=0;
+  for(let i=0;i<W;i++){const s=per*i/W;while(cum[k+1]<s)k++;const A=P[k],B=P[(k+1)%n],u=(s-cum[k])/((cum[k+1]-cum[k])||1);
+    o.x[i]=A.x+(B.x-A.x)*u;o.y[i]=A.y+(B.y-A.y)*u;let nx=A.nx+(B.nx-A.nx)*u,ny=A.ny+(B.ny-A.ny)*u;const l=Math.hypot(nx,ny)||1;o.nx[i]=nx/l;o.ny[i]=ny/l;o.f[i]=u<0.5?A.f:B.f;}
+  return o;
+}
+function iconSec(sec){const P=dense(sec,34);let d='';for(let i=0;i<P.length;i+=8)d+=(i?'L':'M')+P[i].x.toFixed(1)+' '+(-P[i].y).toFixed(1);return `<svg viewBox="-50 -50 100 100" aria-hidden="true"><path d="${d}Z"/></svg>`;}
+function iconProf(p){const f=PROF[p].f;let L='',R='';for(let i=0;i<=20;i++){const u=i/20,y=40-80*u,x=26*f(u);L+=(i?'L':'M')+(-x).toFixed(1)+' '+y.toFixed(1);R=`L${x.toFixed(1)} ${y.toFixed(1)}`+R;}return `<svg viewBox="-50 -50 100 100" aria-hidden="true"><path d="${L}${R}Z"/></svg>`;}
+
+/* ---------- sample pictures (drawn, so the tool opens mid-use) ---------- */
+function rnd(seed){let s=seed;return()=>(s=s*16807%2147483647)/2147483647;}
+function sample(k){
+  const c=document.createElement('canvas');c.width=900;c.height=800;const x=c.getContext('2d'),r=rnd(7+k*13);
+  const sky=x.createLinearGradient(0,0,0,800);
+  if(k===0){
+    sky.addColorStop(0,'#5a5a5a');sky.addColorStop(1,'#d8d8d8');x.fillStyle=sky;x.fillRect(0,0,900,800);
+    for(let i=0;i<70;i++){x.fillStyle='rgba(255,255,255,'+(.4+r()*.6)+')';x.beginPath();x.arc(r()*900,r()*560,2+r()*6,0,7);x.fill();}
+    x.fillStyle='#f4f4f4';x.beginPath();x.moveTo(0,640);x.quadraticCurveTo(300,560,520,630);x.quadraticCurveTo(720,690,900,610);x.lineTo(900,800);x.lineTo(0,800);x.fill();
+    x.fillStyle='#1c1c1c';x.fillRect(425,560,50,80);
+    [[450,170,140,330],[450,250,190,440],[450,340,240,560]].forEach(([cx,top,w,bot])=>{x.beginPath();x.moveTo(cx,top);x.lineTo(cx+w,bot);x.lineTo(cx-w,bot);x.fill();});
+    for(let i=0;i<16;i++){const yy=280+r()*260,half=(yy-170)/390*230;x.fillStyle=i%2?'#ffffff':'#bdbdbd';x.beginPath();x.arc(450+(r()*2-1)*half*.8,yy,9+r()*7,0,7);x.fill();}
+    x.fillStyle='#fff';x.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?20:48;x.lineTo(450+Math.cos(a)*rr,150+Math.sin(a)*rr);}x.fill();
+  }else if(k===1){
+    sky.addColorStop(0,'#2e2e2e');sky.addColorStop(1,'#8a8a8a');x.fillStyle=sky;x.fillRect(0,0,900,800);
+    x.fillStyle='#f2f2f2';x.beginPath();x.arc(700,150,70,0,7);x.fill();x.fillStyle='#3a3a3a';x.beginPath();x.arc(730,130,62,0,7);x.fill();
+    for(let i=0;i<60;i++){x.fillStyle='#ddd';x.fillRect(r()*900,r()*450,3,3);}
+    x.fillStyle='#ececec';x.fillRect(0,610,900,190);
+    x.fillStyle='#262626';x.fillRect(250,380,400,240);x.fillRect(540,250,46,110);
+    x.fillStyle='#fafafa';x.beginPath();x.moveTo(220,395);x.lineTo(450,230);x.lineTo(680,395);x.lineTo(660,410);x.lineTo(450,262);x.lineTo(240,410);x.fill();
+    x.fillStyle='#fff3c4';[[300,440],[540,440]].forEach(([wx,wy])=>x.fillRect(wx,wy,70,70));x.fillRect(420,480,60,140);
+    x.fillStyle='#262626';[[300,440],[540,440]].forEach(([wx,wy])=>{x.fillRect(wx+32,wy,6,70);x.fillRect(wx,wy+32,70,6);});
+    x.fillStyle='rgba(235,235,235,.7)';for(let i=0;i<5;i++){x.beginPath();x.arc(565+i*18,215-i*40,22+i*6,0,7);x.fill();}
+  }else if(k===2){
+    const g=x.createRadialGradient(450,420,20,450,420,520);g.addColorStop(0,'#ffffff');g.addColorStop(.35,'#a8a8a8');g.addColorStop(1,'#1e1e1e');x.fillStyle=g;x.fillRect(0,0,900,800);
+    x.fillStyle='#f7f7f7';x.fillRect(370,430,160,330);x.fillStyle='#d0d0d0';x.fillRect(370,430,30,330);
+    x.strokeStyle='#202020';x.lineWidth=6;x.beginPath();x.moveTo(450,430);x.lineTo(450,395);x.stroke();
+    x.fillStyle='#fff';x.beginPath();x.moveTo(450,240);x.bezierCurveTo(500,320,500,390,450,400);x.bezierCurveTo(400,390,400,320,450,240);x.fill();
+    x.fillStyle='#2a2a2a';x.fillRect(0,760,900,40);
+    for(let i=0;i<24;i++){x.fillStyle='rgba(255,255,255,'+(.3+r()*.5)+')';const a=r()*7,d=280+r()*160;x.beginPath();x.arc(450+Math.cos(a)*d,420+Math.sin(a)*d*.8,3+r()*5,0,7);x.fill();}
+  }else{
+    sky.addColorStop(0,'#1f1f1f');sky.addColorStop(1,'#5c5c5c');x.fillStyle=sky;x.fillRect(0,0,900,800);
+    x.translate(450,400);x.strokeStyle='#f5f5f5';x.lineCap='round';
+    for(let a=0;a<6;a++){x.save();x.rotate(a*Math.PI/3);x.lineWidth=22;x.beginPath();x.moveTo(0,0);x.lineTo(0,-300);x.stroke();x.lineWidth=14;
+      [[-110,70],[-190,60],[-250,40]].forEach(([y,l])=>{x.beginPath();x.moveTo(0,y);x.lineTo(l,y-l);x.moveTo(0,y);x.lineTo(-l,y-l);x.stroke();});x.restore();}
+    x.fillStyle='#f5f5f5';x.beginPath();x.arc(0,0,40,0,7);x.fill();
+  }
+  return c;
+}
+
+/* ---------- state ---------- */
+const ADJ0={b:0,c:10,g:1,s:0.6,auto:true};
+const S={sec:'circle',prof:'straight',layout:3,sel:0,panels:[0,1,2,3,4,5].map(k=>({img:sample(k%4),zoom:1,ox:0,oy:0,own:false})),
+  adj:{...ADJ0},txt:{on:true,s:'Καλά Χριστούγεννα 2026',h:10,rep:false},
+  dim:{d:80,h:100,tmin:0.8,tmax:3,rim:3,res:0.4},cand:{on:true,c:38,p:20},lid:{on:false,c:0.3},lit:true,view:'lit'};
+const np=()=>sides()||S.layout;
+
+const ADJ=[['b','Φωτεινότητα',-40,40,1,v=>(v>0?'+':'')+v],['c','Αντίθεση',-30,80,1,v=>(v>0?'+':'')+v],['g','Μεσαίοι τόνοι',0.5,2,0.05,v=>v.toFixed(2)],['s','Ευκρίνεια',0,2,0.1,v=>v.toFixed(1)]];
+const DIM=[['d','Πλάτος',60,120,1,v=>v+' mm'],['h','Ύψος',60,150,1,v=>v+' mm']];
+const ADV=[['tmin','Ελάχιστο πάχος (φωτεινά)',0.6,1.4,0.1,v=>v.toFixed(1)+' mm'],['tmax','Μέγιστο πάχος (σκούρα)',2,4,0.1,v=>v.toFixed(1)+' mm'],['rim','Πλαίσιο πάνω και κάτω',0,8,0.5,v=>v.toFixed(1)+' mm']];
+const TXT=[['h','Ύψος γραμμάτων',6,16,0.5,v=>v.toFixed(1)+' mm']];
+const LID=[['c','Ανοχή καπακιού (πιο μεγάλη = πιο χαλαρό)',0.1,0.6,0.05,v=>v.toFixed(2)+' mm']];
+const CAND=[['c','Διάμετρος LED κεριού',30,80,1,v=>v+' mm'],['p','Ύψος βάθρου (σηκώνει το κερί)',0,50,1,v=>v?v+' mm':'χωρίς']];
+
+function sliders(host,list,obj,pre){
+  $(host).innerHTML=list.map(([k,l,mi,ma,st])=>`<div class="row"><label for="${pre+k}">${l}</label><output id="${pre+k}O"></output><input type="range" id="${pre+k}" min="${mi}" max="${ma}" step="${st}"></div>`).join('');
+  list.forEach(([k,,,,,f])=>{const el=$(pre+k),o=$(pre+k+'O');const sync=()=>{el.value=obj[k];o.textContent=f(+obj[k]);};sync();
+    el.addEventListener('input',()=>{obj[k]=+el.value;if(k==='tmax'&&S.dim.tmin>S.dim.tmax-0.6){S.dim.tmin=+(S.dim.tmax-0.6).toFixed(1);syncAll();}if(k==='tmin'&&S.dim.tmax<S.dim.tmin+0.6){S.dim.tmax=+(S.dim.tmin+0.6).toFixed(1);syncAll();}o.textContent=f(+el.value);schedule();});
+    el._sync=sync;});
+}
+function syncAll(){document.querySelectorAll('input[type=range]').forEach(e=>e._sync&&e._sync());$('auto').checked=S.adj.auto;}
+
+/* ---------- image processing ---------- */
+function compose(W,ni,ranges){
+  const c=document.createElement('canvas');c.width=W;c.height=ni;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,ni);
+  ranges.forEach(([x0,x1],p)=>{const P=S.panels[p],im=P.img,w=x1-x0;
+    const s=Math.max(w/im.width,ni/im.height)*P.zoom,dw=im.width*s,dh=im.height*s;
+    x.save();x.beginPath();x.rect(x0,0,w,ni);x.clip();x.drawImage(im,x0+(w-dw)/2+P.ox*w,(ni-dh)/2+P.oy*ni,dw,dh);x.restore();});
+  const d=x.getImageData(0,0,W,ni).data,L=new Float32Array(W*ni);
+  for(let i=0;i<L.length;i++)L[i]=(0.2126*d[i*4]+0.7152*d[i*4+1]+0.0722*d[i*4+2])/255;
+  return L;
+}
+function adjust(L,W,H){
+  const A=S.adj;let lo=0,hi=1;
+  if(A.auto){const h=new Uint32Array(256);for(const v of L)h[Math.min(255,v*255|0)]++;let acc=0,n=L.length;
+    for(let i=0;i<256;i++){acc+=h[i];if(acc>n*0.01){lo=i/255;break;}}acc=0;for(let i=255;i>=0;i--){acc+=h[i];if(acc>n*0.01){hi=(i+1)/255;break;}}if(hi-lo<0.1){lo=0;hi=1;}}
+  const cf=1+A.c/100,bf=A.b/100,gi=1/A.g;
+  for(let i=0;i<L.length;i++){let v=(L[i]-lo)/(hi-lo);v=(v-0.5)*cf+0.5+bf;v=v<0?0:v>1?1:v;L[i]=Math.pow(v,gi);}
+  if(A.s>0){const B=new Float32Array(L.length);
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){let s=0,n=0;for(let dy=-1;dy<=1;dy++){const yy=y+dy;if(yy<0||yy>=H)continue;for(let dx=-1;dx<=1;dx++){s+=L[yy*W+(x+dx+W)%W];n++;}}B[y*W+x]=s/n;}
+    for(let i=0;i<L.length;i++){const v=L[i]+A.s*(L[i]-B[i]);L[i]=v<0?0:v>1?1:v;}}
+  return L;
+}
+function textBand(W,nt){
+  const c=document.createElement('canvas');c.width=W;c.height=nt;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,nt);
+  x.fillStyle='#000';x.font=`800 ${Math.round(nt*0.66)}px Commissioner, system-ui, sans-serif`;x.textBaseline='middle';x.textAlign='center';
+  const s=S.txt.s.trim();
+  if(s){if(S.txt.rep){const w=x.measureText(s+'   ✦   ').width;const n=Math.max(1,Math.floor(W/w));const step=W/n;for(let i=0;i<n;i++){x.fillText(s,step*(i+0.5),nt*0.54);x.fillText('✦',step*(i+1),nt*0.54);}}
+    else{const w=x.measureText(s).width;if(w>W*0.9)x.font=`800 ${Math.round(nt*0.66*W*0.9/w)}px Commissioner, system-ui, sans-serif`;x.fillText(s,W/2,nt*0.54);}}
+  const d=x.getImageData(0,0,W,nt).data,L=new Float32Array(W*nt);for(let i=0;i<L.length;i++)L[i]=d[i*4]/255;return L;
+}
+function hmap(res){
+  const D=S.dim,a=D.d/2-D.tmax,P=dense(S.sec,a);
+  let per=0;for(let i=0;i<P.length;i++){const q=P[(i+1)%P.length];per+=Math.hypot(q.x-P[i].x,q.y-P[i].y);}
+  const W=Math.max(60,Math.round((per+2*Math.PI*D.tmax)/res)),pf=resample(P,W),R=Math.max(16,Math.round(D.h/res)+1);
+  const nr=Math.round(D.rim/res);let nt=S.txt.on?Math.round(S.txt.h/res):0;
+  if(R-2*nr-nt<8)nt=Math.max(0,R-2*nr-8);const ni=Math.max(4,R-2*nr-nt);
+  let ranges=[],frame=new Uint8Array(W);const N=sides();
+  if(N){const m=Math.max(1,Math.round(1.5/res));
+    for(let k=0;k<N;k++){let lo=W,hi=-1;for(let i=0;i<W;i++)if(pf.f[i]===k){lo=Math.min(lo,i);hi=Math.max(hi,i);}ranges.push([lo+m,hi+1-m]);}
+    for(let i=0;i<W;i++)if(pf.f[i]===-1)for(let d=-m;d<=m;d++)frame[(i+d+W)%W]=1;}
+  else for(let p=0;p<S.layout;p++)ranges.push([Math.round(p*W/S.layout),Math.round((p+1)*W/S.layout)]);
+  const Li=adjust(compose(W,ni,ranges),W,ni),Lt=nt?textBand(W,nt):null,t=new Float32Array(W*R),span=D.tmax-D.tmin;
+  t.fill(D.tmax);
+  for(let j=0;j<ni;j++)for(let i=0;i<W;i++)t[(nr+j)*W+i]=frame[i]?D.tmax:D.tmax-span*Li[j*W+i];
+  for(let j=0;j<nt;j++)for(let i=0;i<W;i++)t[(nr+ni+j)*W+i]=D.tmax-span*Lt[j*W+i];
+  return {W,R,t,a,h:D.h,nr,ni,nt,pf,ranges,per};
+}
+
+/* ---------- mesh, STL, ZIP ---------- */
+function tube(ri,ro,z0,z1,M,base,pos,T){
+  for(let i=0;i<M;i++){const a=2*Math.PI*i/M,c=Math.cos(a),s=Math.sin(a);
+    [[ro,z1],[ro,z0],[ri,z1],[ri,z0]].forEach(([r,z],q)=>{const k=(base+q*M+i)*3;pos[k]=r*c;pos[k+1]=r*s;pos[k+2]=z;});}
+  const oT=base,oB=base+M,iT=base+2*M,iB=base+3*M;
+  for(let i=0;i<M;i++){const j=(i+1)%M;
+    T(oB+i,oB+j,oT+j);T(oB+i,oT+j,oT+i);
+    T(iB+i,iT+j,iB+j);T(iB+i,iT+i,iT+j);
+    T(iT+i,oT+i,oT+j);T(iT+i,oT+j,iT+j);
+    T(iB+i,oB+j,oB+i);T(iB+i,iB+j,oB+j);}
+}
+function pedestal(rp,w,z0,zt,M,base,pos,T){
+  const ri=rp-w,zc=zt-2;
+  for(let i=0;i<M;i++){const a=2*Math.PI*i/M,c=Math.cos(a),s=Math.sin(a);
+    [[rp,z0],[rp,zt],[ri,z0],[ri,zc]].forEach(([r,z],q)=>{const k=(base+q*M+i)*3;pos[k]=r*c;pos[k+1]=r*s;pos[k+2]=z;});}
+  const oB=base,oT=base+M,iB=base+2*M,iT=base+3*M,cT=base+4*M,cI=cT+1;
+  pos[cT*3+2]=zt;pos[cI*3+2]=zc;
+  for(let i=0;i<M;i++){const j=(i+1)%M;
+    T(oB+i,oB+j,oT+j);T(oB+i,oT+j,oT+i);
+    T(iB+i,iT+j,iB+j);T(iB+i,iT+i,iT+j);
+    T(iB+i,oB+j,oB+i);T(iB+i,iB+j,oB+j);
+    T(cT,oT+i,oT+j);T(cI,iT+j,iT+i);}
+}
+function mesh(m){
+  const {W,R,t,h,pf}=m,sf=PROF[S.prof].f,fl=S.cand.on,F=fl?FLOOR:0,SM=96,HP=fl&&S.cand.p>=3?S.cand.p:0;
+  const OUT=0,IN=R*W,CB=2*R*W,CF=CB+1,SB=CB+2,PB=SB+(fl?4*SM:0),nv=PB+(HP?4*SM+2:0),pos=new Float32Array(nv*3);
+  for(let j=0;j<R;j++){
+    const z=h*(1-j/(R-1)),s=sf(z/h),zi=h-(h-F)*j/(R-1),si=sf(zi/h);
+    for(let i=0;i<W;i++){const tt=t[j*W+i];let k=(OUT+j*W+i)*3;pos[k]=s*pf.x[i]+tt*pf.nx[i];pos[k+1]=s*pf.y[i]+tt*pf.ny[i];pos[k+2]=z;
+      k=(IN+j*W+i)*3;pos[k]=si*pf.x[i];pos[k+1]=si*pf.y[i];pos[k+2]=zi;}}
+  pos[CF*3+2]=F;
+  const nt=2*W*(R-1)*2+2*W+2*W+(fl?8*SM:0)+(HP?8*SM:0),idx=new Uint32Array(nt*3);let q=0;const T=(a,b,c)=>{idx[q++]=a;idx[q++]=b;idx[q++]=c;};
+  for(let j=0;j<R-1;j++)for(let i=0;i<W;i++){const i1=(i+1)%W,a=j*W+i,b=j*W+i1,c=a+W,d=b+W;
+    T(OUT+c,OUT+d,OUT+b);T(OUT+c,OUT+b,OUT+a);
+    T(IN+c,IN+b,IN+d);T(IN+c,IN+a,IN+b);}
+  const lb=(R-1)*W;
+  for(let i=0;i<W;i++){const i1=(i+1)%W;
+    T(IN+i,OUT+i,OUT+i1);T(IN+i,OUT+i1,IN+i1);
+    if(fl){T(CB,OUT+lb+i1,OUT+lb+i);T(CF,IN+lb+i,IN+lb+i1);}
+    else{T(IN+lb+i,OUT+lb+i1,OUT+lb+i);T(IN+lb+i,IN+lb+i1,OUT+lb+i1);}}
+  if(fl){const ri=S.cand.c/2+CLEAR,zs=F+HP;tube(ri,ri+SOCK_W,zs-0.3,zs+SOCK_H,SM,SB,pos,T);
+    if(HP)pedestal(ri+SOCK_W+1,1.6,F-0.3,zs,SM,PB,pos,T);}
+  return {pos,idx:q===idx.length?idx:idx.subarray(0,q),nv};
+}
+function curve(pf,s,d){const W=pf.x.length,x=new Float64Array(W),y=new Float64Array(W);for(let i=0;i<W;i++){x[i]=s*pf.x[i]+d*pf.nx[i];y[i]=s*pf.y[i]+d*pf.ny[i];}return {x,y};}
+function lidMesh(m){
+  const pf=m.pf,W=pf.x.length,s1=PROF[S.prof].f(1),c=S.lid.c,D=S.dim;
+  const O=curve(pf,s1,D.tmax+0.5),A=curve(pf,s1,-c),B=curve(pf,s1,-c-LIP_W);
+  const nv=6*W+2,pos=new Float32Array(nv*3),idx=new Uint32Array(12*W*3);let q=0;const T=(a,b,c)=>{idx[q++]=a;idx[q++]=b;idx[q++]=c;};
+  const put=(base,C,z)=>{for(let i=0;i<W;i++){const k=(base+i)*3;pos[k]=C.x[i];pos[k+1]=C.y[i];pos[k+2]=z;}};
+  const pB=0,pT=W,aB=2*W,aT=3*W,bB=4*W,bT=5*W,cB=6*W,cT=cB+1,z0=LID_T-0.3,z1=LID_T+LIP_H;
+  put(pB,O,0);put(pT,O,LID_T);put(aB,A,z0);put(aT,A,z1);put(bB,B,z0);put(bT,B,z1);pos[cT*3+2]=LID_T;
+  for(let i=0;i<W;i++){const j=(i+1)%W;
+    T(pB+i,pB+j,pT+j);T(pB+i,pT+j,pT+i);T(cB,pB+j,pB+i);T(cT,pT+i,pT+j);
+    T(aB+i,aB+j,aT+j);T(aB+i,aT+j,aT+i);
+    T(bB+i,bT+j,bB+j);T(bB+i,bT+i,bT+j);
+    T(bT+i,aT+i,aT+j);T(bT+i,aT+j,bT+j);
+    T(bB+i,aB+j,aB+i);T(bB+i,bB+j,aB+j);}
+  return {pos,idx,nv};
+}
+function merge(A,B,dx){
+  const pos=new Float32Array((A.nv+B.nv)*3),idx=new Uint32Array(A.idx.length+B.idx.length);
+  pos.set(A.pos.subarray(0,A.nv*3));for(let i=0;i<B.nv;i++){pos[(A.nv+i)*3]=B.pos[i*3]+dx;pos[(A.nv+i)*3+1]=B.pos[i*3+1];pos[(A.nv+i)*3+2]=B.pos[i*3+2];}
+  idx.set(A.idx);for(let i=0;i<B.idx.length;i++)idx[A.idx.length+i]=B.idx[i]+A.nv;
+  return {pos,idx,nv:A.nv+B.nv};
+}
+function withLid(m,M){
+  if(!S.lid.on)return M;const L=lidMesh(m);let mx=-1e9,mn=1e9;
+  for(let i=0;i<M.nv;i++)mx=Math.max(mx,M.pos[i*3]);for(let i=0;i<L.nv;i++)mn=Math.min(mn,L.pos[i*3]);
+  return merge(M,L,mx-mn+10);
+}
+function volume(M){const p=M.pos,I=M.idx;let V=0;for(let f=0;f<I.length;f+=3){const a=I[f]*3,b=I[f+1]*3,c=I[f+2]*3;
+  V+=p[a]*(p[b+1]*p[c+2]-p[b+2]*p[c+1])-p[a+1]*(p[b]*p[c+2]-p[b+2]*p[c])+p[a+2]*(p[b]*p[c+1]-p[b+1]*p[c]);}return V/6;}
+function stl(M){
+  const {pos:p,idx:I}=M,n=I.length/3,buf=new ArrayBuffer(84+50*n),dv=new DataView(buf);
+  const head='coLab Makerspace lithophane';for(let i=0;i<head.length;i++)dv.setUint8(i,head.charCodeAt(i));
+  dv.setUint32(80,n,true);let o=84;
+  for(let f=0;f<n;f++){const a=I[f*3]*3,b=I[f*3+1]*3,c=I[f*3+2]*3;
+    const ux=p[b]-p[a],uy=p[b+1]-p[a+1],uz=p[b+2]-p[a+2],vx=p[c]-p[a],vy=p[c+1]-p[a+1],vz=p[c+2]-p[a+2];
+    let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;
+    dv.setFloat32(o,nx/l,true);dv.setFloat32(o+4,ny/l,true);dv.setFloat32(o+8,nz/l,true);o+=12;
+    for(const v of [a,b,c]){dv.setFloat32(o,p[v],true);dv.setFloat32(o+4,p[v+1],true);dv.setFloat32(o+8,p[v+2],true);o+=12;}
+    dv.setUint16(o,0,true);o+=2;}
+  return new Uint8Array(buf);
+}
+let CRC=null;
+function crc32(u){if(!CRC){CRC=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;CRC[n]=c>>>0;}}
+  let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function zip(name,data){
+  const nm=new TextEncoder().encode(name),crc=crc32(data),L=new DataView(new ArrayBuffer(30)),C=new DataView(new ArrayBuffer(46)),E=new DataView(new ArrayBuffer(22)),date=((2026-1980)<<9)|(12<<5)|1;
+  L.setUint32(0,0x04034b50,true);L.setUint16(4,20,true);L.setUint16(12,date,true);L.setUint32(14,crc,true);L.setUint32(18,data.length,true);L.setUint32(22,data.length,true);L.setUint16(26,nm.length,true);
+  C.setUint32(0,0x02014b50,true);C.setUint16(4,20,true);C.setUint16(6,20,true);C.setUint16(14,date,true);C.setUint32(16,crc,true);C.setUint32(20,data.length,true);C.setUint32(24,data.length,true);C.setUint16(28,nm.length,true);
+  E.setUint32(0,0x06054b50,true);E.setUint16(8,1,true);E.setUint16(10,1,true);E.setUint32(12,46+nm.length,true);E.setUint32(16,30+nm.length+data.length,true);
+  return new Blob([L,nm,data,C,nm,E],{type:'application/zip'});
+}
+
+/* ---------- colours for the lit view ---------- */
+function glowOf(t){const D=S.dim,a=Math.exp(-K*D.tmax),b=Math.exp(-K*D.tmin);const v=(Math.exp(-K*t)-a)/(b-a);return v<0?0:v>1?1:v;}
+function litRGB(v){const w=Math.pow(v,0.85);return [0.07+0.93*w,0.035+0.76*w,0.03+0.50*w];}
+
+/* ---------- editor strip ---------- */
+const edc=$('edc'),ed=$('ed');let HM=null;
+function drawEditor(m){
+  edc.width=m.W;edc.height=m.R;const x=edc.getContext('2d'),img=x.createImageData(m.W,m.R),D=S.dim;
+  for(let i=0;i<m.t.length;i++){let r,g,b;
+    if(S.view==='lit'){[r,g,b]=litRGB(glowOf(m.t[i]));r*=255;g*=255;b*=255;}
+    else{const v=255*(m.t[i]-D.tmin)/(D.tmax-D.tmin);r=g=b=255-v;}
+    img.data[i*4]=r;img.data[i*4+1]=g;img.data[i*4+2]=b;img.data[i*4+3]=255;}
+  x.putImageData(img,0,0);
+  ed.querySelectorAll('.pane').forEach(e=>e.remove());
+  m.ranges.forEach(([x0,x1],p)=>{const e=document.createElement('div');e.className='pane'+(p===S.sel?' on':'');e.dataset.p=p;
+    Object.assign(e.style,{left:(x0/m.W*100)+'%',width:((x1-x0)/m.W*100)+'%',top:(m.nr/m.R*100)+'%',height:(m.ni/m.R*100)+'%'});
+    const s=document.createElement('span');s.textContent=(p+1)+(S.panels[p].own?'':' · δείγμα');e.appendChild(s);ed.appendChild(e);});
+  const [x0,x1]=m.ranges[0],mmx=(m.per+2*Math.PI*D.tmax)/m.W,ph=m.ni*(D.h/(m.R-1));
+  $('panelSize').textContent=`Κάθε φωτογραφία: ${((x1-x0)*mmx).toFixed(0)} × ${ph.toFixed(0)} mm`;
+}
+let drag=null;
+ed.addEventListener('pointerdown',e=>{const pn=e.target.closest('.pane');if(!pn)return;const p=+pn.dataset.p;if(S.sel!==p){S.sel=p;renderChips();}
+  drag={p,x:e.clientX,y:e.clientY,w:pn.clientWidth,h:pn.clientHeight};ed.setPointerCapture(e.pointerId);ed.querySelectorAll('.pane').forEach(el=>el.classList.toggle('on',+el.dataset.p===p));});
+ed.addEventListener('pointermove',e=>{if(!drag)return;const P=S.panels[drag.p];P.ox+=(e.clientX-drag.x)/drag.w;P.oy+=(e.clientY-drag.y)/drag.h;drag.x=e.clientX;drag.y=e.clientY;clampP(drag.p);schedule();});
+ed.addEventListener('pointerup',()=>{drag=null;});
+ed.addEventListener('pointercancel',()=>{drag=null;});
+ed.addEventListener('wheel',e=>{const pn=e.target.closest('.pane');if(!pn)return;e.preventDefault();const p=+pn.dataset.p,P=S.panels[p];S.sel=p;P.zoom=Math.min(4,Math.max(1,P.zoom*Math.exp(-e.deltaY*0.0015)));clampP(p);renderChips();schedule();},{passive:false});
+ed.addEventListener('dblclick',e=>{const pn=e.target.closest('.pane');if(!pn)return;S.sel=+pn.dataset.p;renderChips();$('file').click();});
+ed.addEventListener('dragover',e=>{e.preventDefault();const pn=e.target.closest('.pane');ed.querySelectorAll('.pane').forEach(el=>el.classList.toggle('drag',el===pn));});
+ed.addEventListener('dragleave',()=>ed.querySelectorAll('.pane').forEach(el=>el.classList.remove('drag')));
+ed.addEventListener('drop',e=>{e.preventDefault();const pn=e.target.closest('.pane');ed.querySelectorAll('.pane').forEach(el=>el.classList.remove('drag'));if(!pn)return;const f=e.dataTransfer.files&&e.dataTransfer.files[0];if(f){S.sel=+pn.dataset.p;loadFile(f,S.sel);}});
+function clampP(p){
+  if(!HM||!HM.ranges[p])return;const P=S.panels[p],[x0,x1]=HM.ranges[p],ap=(x1-x0)/HM.ni,ia=P.img.width/P.img.height;
+  const lx=(Math.max(1,ia/ap)*P.zoom-1)/2,ly=(Math.max(1,ap/ia)*P.zoom-1)/2;
+  P.ox=Math.max(-lx,Math.min(lx,P.ox));P.oy=Math.max(-ly,Math.min(ly,P.oy));
+}
+
+/* ---------- shape + photo controls ---------- */
+function renderShapes(){
+  $('shapeSec').innerHTML=Object.keys(SEC).map(k=>`<button class="shape" data-k="${k}" aria-pressed="${k===S.sec}">${iconSec(k)}<span>${SEC[k].name}</span></button>`).join('');
+  $('shapeProf').innerHTML=Object.keys(PROF).map(k=>`<button class="shape" data-k="${k}" aria-pressed="${k===S.prof}">${iconProf(k)}<span>${PROF[k].name}</span></button>`).join('');
+  const N=sides();
+  $('shapeNote').textContent=N?'Μία φωτογραφία ανά πλευρά, με πλαίσιο στις γωνίες.':S.sec==='wave'?'Απαλές λωρίδες φωτός, ωραίο για τοπία.':'Η εικόνα τυλίγεται συνεχόμενα.';
+  if(S.prof==='taper')$('shapeNote').textContent+=' Η εικόνα στενεύει λίγο προς τα πάνω.';
+}
+$('shapeSec').addEventListener('click',e=>{const b=e.target.closest('.shape');if(!b)return;S.sec=b.dataset.k;if(S.sel>=np())S.sel=0;renderShapes();renderLayout();renderChips();schedule();});
+$('shapeProf').addEventListener('click',e=>{const b=e.target.closest('.shape');if(!b)return;S.prof=b.dataset.k;renderShapes();schedule();});
+function renderLayout(){const N=sides();
+  $('layout').innerHTML=[1,2,3,4].map(n=>`<button aria-pressed="${!N&&n===S.layout}" data-n="${n}" ${N?'disabled':''}>${n}</button>`).join('');
+  $('layout').hidden=!!N;$('layoutNote').hidden=!N;$('layoutNote').textContent=N?`Μία φωτογραφία σε κάθε πλευρά (${N}).`:'';}
+$('layout').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;S.layout=+b.dataset.n;if(S.sel>=np())S.sel=0;renderLayout();renderChips();schedule();});
+function renderChips(){
+  const host=$('chips');host.innerHTML='';
+  for(let p=0;p<np();p++){const b=document.createElement('button');b.className='chip';b.setAttribute('aria-pressed',p===S.sel);b.dataset.p=p;b.setAttribute('aria-label','Φωτογραφία '+(p+1));
+    const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d'),im=S.panels[p].img,s=Math.max(96/im.width,96/im.height);x.drawImage(im,(96-im.width*s)/2,(96-im.height*s)/2,im.width*s,im.height*s);
+    const l=document.createElement('span');l.textContent=String(p+1);b.append(c,l);host.appendChild(b);}
+  $('zoom').value=S.panels[S.sel].zoom;$('zoomO').textContent=Math.round(S.panels[S.sel].zoom*100)+'%';
+  $('sampleNote').hidden=S.panels.slice(0,np()).every(P=>P.own);
+}
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;S.sel=+b.dataset.p;renderChips();schedule();});
+$('pick').addEventListener('click',()=>$('file').click());
+$('file').addEventListener('change',e=>{const f=e.target.files[0];if(f)loadFile(f,S.sel);e.target.value='';});
+$('center').addEventListener('click',()=>{Object.assign(S.panels[S.sel],{zoom:1,ox:0,oy:0});renderChips();schedule();});
+$('zoom').addEventListener('input',e=>{S.panels[S.sel].zoom=+e.target.value;clampP(S.sel);$('zoomO').textContent=Math.round(+e.target.value*100)+'%';schedule();});
+function loadFile(f,p){
+  const u=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{const k=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);Object.assign(S.panels[p],{img:c,zoom:1,ox:0,oy:0,own:true});say('');renderChips();schedule();};
+  im.onerror=()=>{URL.revokeObjectURL(u);say('Δεν άνοιξε αυτό το αρχείο. Δοκίμασε JPG ή PNG (οι φωτογραφίες HEIC του iPhone θέλουν πρώτα μετατροπή).',true);};
+  im.src=u;
+}
+
+/* ---------- other controls ---------- */
+sliders('adj',ADJ,S.adj,'a_');sliders('dims',DIM,S.dim,'d_');sliders('adv',ADV,S.dim,'d_');sliders('txtRows',TXT,S.txt,'t_');sliders('candleRows',CAND,S.cand,'c_');sliders('lidRows',LID,S.lid,'l_');
+$('lidOn').checked=S.lid.on;$('lidOn').addEventListener('change',e=>{S.lid.on=e.target.checked;schedule();});
+$('auto').checked=S.adj.auto;$('auto').addEventListener('change',e=>{S.adj.auto=e.target.checked;schedule();});
+$('adjReset').addEventListener('click',()=>{Object.assign(S.adj,ADJ0);syncAll();schedule();});
+$('txtOn').checked=S.txt.on;$('txtOn').addEventListener('change',e=>{S.txt.on=e.target.checked;schedule();});
+$('txt').value=S.txt.s;$('txt').addEventListener('input',e=>{S.txt.s=e.target.value;schedule();});
+$('rep').checked=S.txt.rep;$('rep').addEventListener('change',e=>{S.txt.rep=e.target.checked;schedule();});
+$('floorOn').checked=S.cand.on;$('floorOn').addEventListener('change',e=>{S.cand.on=e.target.checked;$('candleRows').hidden=!S.cand.on;schedule();});
+$('res').value=String(S.dim.res);$('res').addEventListener('change',e=>{S.dim.res=+e.target.value;facts();});
+const setView=v=>{S.view=v;$('vLit').setAttribute('aria-pressed',v==='lit');$('vGray').setAttribute('aria-pressed',v!=='lit');if(HM)drawEditor(HM);};
+$('vLit').addEventListener('click',()=>setView('lit'));$('vGray').addEventListener('click',()=>setView('gray'));
+$('litBtn').addEventListener('click',()=>{S.lit=!S.lit;$('litBtn').setAttribute('aria-pressed',S.lit);$('litBtn').textContent=S.lit?'Φως αναμμένο':'Φως σβηστό';if(HM)update3D(HM,MP);});
+
+function facts(){
+  if(!HM)return;const D=S.dim,m=HM,sf=PROF[S.prof].f;
+  let smax=0,smin=9;for(let i=0;i<=40;i++){const v=sf(i/40);smax=Math.max(smax,v);smin=Math.min(smin,v);}
+  const g=VOL/1000*1.24,W=Math.round((m.per+2*Math.PI*D.tmax)/D.res),R=Math.round(D.h/D.res),tris=4*W*R;
+  const inMin=S.sec==='wave'?m.a*0.95:m.a,topIn=2*inMin*sf(1);
+  const rows=[['Μέγιστο πλάτος',(D.d*smax).toFixed(0)+' mm'],['Άνοιγμα πάνω, ελάχιστο',topIn.toFixed(0)+' mm'],['Περιφέρεια εικόνας',(m.per+2*Math.PI*D.tmax).toFixed(0)+' mm'],['Ύψος εικόνας',(m.ni*D.h/(m.R-1)).toFixed(0)+' mm'],['PLA, περίπου',Math.round(g)+' g'],['Μέγεθος αρχείου, περίπου',(tris*50/1048576).toFixed(0)+' MB']];
+  $('facts').innerHTML=rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+  const w=[];
+  if(S.cand.on){const need=S.cand.c/2+CLEAR+SOCK_W+1;if(inMin*sf(0)<need)w.push(`Το κερί των ${S.cand.c} mm δεν χωράει στον πάτο. Μεγάλωσε το πλάτος σε τουλάχιστον ${Math.ceil(2*(need+D.tmax)/sf(0))} mm.`);
+    if(S.cand.p+30>D.h*0.75)w.push('Το βάθρο είναι ψηλό για αυτό το ύψος: το κερί θα φωτίζει κυρίως το πάνω μέρος.');
+    if(topIn<S.cand.c+2)w.push(`Το κερί δεν περνάει από το άνοιγμα πάνω (${topIn.toFixed(0)} mm). Μεγάλωσε το πλάτος ή διάλεξε άλλο προφίλ.`);}
+  $('warn').innerHTML=w.map(s=>`<p class="warn">${s}</p>`).join('');
+  $('spec').textContent=`${SEC[S.sec].name}, ${PROF[S.prof].name.toLowerCase()} · ${D.d} × ${D.h} mm · ~${Math.round(g)} g`;
+}
+
+/* ---------- 3D ---------- */
+let G=null,MP=null,VOL=0;
+function init3D(){
+  if(!window.THREE){const n=document.createElement('div');n.className='no3d';n.textContent='Η τρισδιάστατη προεπισκόπηση χρειάζεται σύνδεση στο internet. Η εικόνα και η εξαγωγή δουλεύουν κανονικά.';$('v3').appendChild(n);return;}
+  const cv=$('v3c'),r=new THREE.WebGLRenderer({canvas:cv,antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));
+  const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,1,3000),grp=new THREE.Group(),spin=new THREE.Group();spin.add(grp);scene.add(spin);
+  scene.add(new THREE.HemisphereLight(0xffffff,0x443333,0.75));const dl=new THREE.DirectionalLight(0xffffff,0.75);dl.position.set(160,220,260);scene.add(dl);
+  const lit=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}),off=new THREE.MeshStandardMaterial({color:0xf3efe8,roughness:0.6,metalness:0,side:THREE.DoubleSide});
+  const flame=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),new THREE.MeshBasicMaterial({color:0xffc66b}));flame.scale.set(4,7,4);grp.add(flame);
+  const lidLit=new THREE.MeshBasicMaterial({color:0x8a5a3a,side:THREE.DoubleSide});
+  G={r,scene,cam,grp,spin,lit,off,lidLit,flame,mesh:null,lidM:null,idle:0};
+  const ro=new ResizeObserver(()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();});ro.observe($('v3'));
+  let d=null;
+  cv.addEventListener('pointerdown',e=>{d={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';});
+  cv.addEventListener('pointermove',e=>{if(!d)return;spin.rotation.y+=(e.clientX-d.x)*0.01;spin.rotation.x=Math.max(-0.6,Math.min(0.8,spin.rotation.x+(e.clientY-d.y)*0.006));d={x:e.clientX,y:e.clientY};G.idle=performance.now();});
+  const up=()=>{d=null;cv.style.cursor='grab';};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  const loop=()=>{if(!reduce&&!d&&performance.now()-G.idle>2500)spin.rotation.y+=0.004;r.render(scene,cam);requestAnimationFrame(loop);};loop();
+}
+function update3D(m,M){
+  if(!G)return;const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.BufferAttribute(M.pos,3));geo.setIndex(new THREE.BufferAttribute(M.idx,1));
+  const col=new Float32Array(M.nv*3);col.fill(0.75);
+  for(let i=0;i<m.R*m.W;i++){const c=litRGB(glowOf(m.t[i]));col[i*3]=c[0];col[i*3+1]=c[1];col[i*3+2]=c[2];}
+  for(let i=m.R*m.W;i<2*m.R*m.W;i++){col[i*3]=1;col[i*3+1]=0.72;col[i*3+2]=0.42;}
+  geo.setAttribute('color',new THREE.BufferAttribute(col,3));geo.computeVertexNormals();
+  if(G.mesh){G.grp.remove(G.mesh);G.mesh.geometry.dispose();}
+  if(G.lidM){G.grp.remove(G.lidM);G.lidM.geometry.dispose();G.lidM=null;}
+  if(S.lid.on){const L=lidMesh(m),p=L.pos;for(let i=0;i<L.nv;i++){p[i*3+1]=-p[i*3+1];p[i*3+2]=m.h+LID_T-p[i*3+2];}
+    const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.BufferAttribute(p,3));lg.setIndex(new THREE.BufferAttribute(L.idx,1));lg.computeVertexNormals();
+    G.lidM=new THREE.Mesh(lg,S.lit?G.lidLit:G.off);G.lidM.rotation.x=-Math.PI/2;G.grp.add(G.lidM);}
+  G.mesh=new THREE.Mesh(geo,S.lit?G.lit:G.off);G.mesh.rotation.x=-Math.PI/2;G.grp.add(G.mesh);
+  G.grp.position.y=-m.h/2;G.flame.position.set(0,Math.min(m.h*0.8,(S.cand.on?FLOOR+(S.cand.p>=3?S.cand.p:0):0)+25),0);G.flame.visible=S.lit;
+  const bg=S.lit?'#140b0b':getComputedStyle($('v3')).backgroundColor;G.scene.background=new THREE.Color(bg);
+  const dist=Math.max(S.dim.d*1.15,m.h)*2.5;G.cam.position.set(0,m.h*0.22,dist);G.cam.lookAt(0,0,0);
+}
+
+/* ---------- update loop ---------- */
+let pending=false;
+function schedule(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;HM=hmap(PREV);for(let p=0;p<np();p++)clampP(p);MP=mesh(HM);VOL=volume(MP)+(S.lid.on?volume(lidMesh(HM)):0);drawEditor(HM);update3D(HM,MP);facts();});}
+
+/* ---------- export ---------- */
+let DL=null,inClaude=!!(window.claude&&window.claude.use);
+if(inClaude)window.claude.use('downloads').then(d=>{DL=d;}).catch(()=>{});
+function say(t,err){const m=$('msg');m.textContent=t;m.className='msg'+(err?' err':'');}
+$('export').addEventListener('click',async()=>{
+  const b=$('export');b.disabled=true;say('Φτιάχνω το αρχείο…');await new Promise(r=>setTimeout(r,30));
+  try{
+    const m=hmap(S.dim.res),data=stl(withLid(m,mesh(m))),base=`litholab-${S.sec}-${S.prof}${S.lid.on?'-kapaki':''}`;
+    const mb=(data.length/1048576).toFixed(1);
+    if(DL){await DL.save({filename:base+'.zip',data:zip(base+'.stl',data)});say(`Έτοιμο: ${base}.zip (${mb} MB). Αποσυμπίεσέ το και άνοιξε το STL στο Bambu Studio.`);}
+    else if(inClaude){say('Η λήψη δεν είναι διαθέσιμη σε αυτή την προβολή. Άνοιξε το πρόγραμμα από τον υπολογιστή του εργαστηρίου.',true);}
+    else{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type:'model/stl'}));a.href=u;a.download=base+'.stl';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);say(`Έτοιμο: ${base}.stl (${mb} MB). Άνοιξέ το στο Bambu Studio.`);}
+  }catch(e){say(e&&e.code==='declined'?'Η λήψη ακυρώθηκε.':'Κάτι πήγε στραβά στην εξαγωγή. Δοκίμασε μικρότερη λεπτομέρεια.',true);}
+  b.disabled=false;
+});
+
+renderShapes();renderLayout();renderChips();init3D();schedule();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(schedule);
+}
+</script>
+</body>
+</html>
