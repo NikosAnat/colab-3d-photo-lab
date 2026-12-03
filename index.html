@@ -92,8 +92,23 @@ ul.tips{margin:12px 0 0;padding-left:18px;font-size:13px;color:var(--mute)}
 .sample{font-size:12px;color:var(--mute);margin:8px 0 0}
 button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 footer{padding:16px max(3vw,16px) 28px;color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
-@media(max-width:960px){.app{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.v3{height:340px}.v3 .spec{margin-left:0}.chips{grid-template-columns:repeat(3,minmax(0,1fr))}.views small{margin-left:0}.dl{width:100%}.dl .btn.main{flex:1}}
+.leds{display:flex;gap:4px;align-items:center;background:rgba(0,0,0,.5);border-radius:999px;padding:4px}
+.led{width:32px;height:32px;border-radius:50%;border:2px solid transparent;padding:0;cursor:pointer;background:var(--c);box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)}
+.led[data-k=rgb]{background:conic-gradient(#ff4b3e,#ffd24d,#4fe08a,#4d8dff,#b46bff,#ff4b3e)}
+.led[aria-pressed=true]{border-color:#fff}
+.side .foot{color:var(--mute);font-size:12px;margin:16px 0 0}
+@media(min-width:961px){
+html,body{height:100%}
+body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+.app{flex:1;min-height:0;width:100%;grid-template-rows:minmax(0,1fr);padding-bottom:16px}
+.stage{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:hidden}
+.v3{flex:1 1 auto;height:auto;min-height:260px}
+.ed{flex:none;max-height:32vh}
+.ed canvas{max-height:32vh;object-fit:fill}
+.side{overflow-y:auto;min-height:0;padding-right:10px;margin-right:-10px;scrollbar-width:thin}
+}
+@media(max-width:960px){.app{grid-template-columns:minmax(0,1fr)}.stage{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;gap:8px}.v3{height:34vh;min-height:220px}.stage>.note{display:none}}
+@media(max-width:600px){.v3 .spec{display:none}.chips{grid-template-columns:repeat(3,minmax(0,1fr))}.views small{margin-left:0}.dl{width:100%}.dl .btn.main{flex:1}}
 </style>
 </head>
 <body>
@@ -108,6 +123,7 @@ footer{padding:16px max(3vw,16px) 28px;color:var(--mute);font-size:13px;border-t
       <canvas id="v3c" aria-label="Τρισδιάστατη προεπισκόπηση. Σύρε για περιστροφή."></canvas>
       <div class="bar">
         <button class="pill" id="litBtn" aria-pressed="true">Φως αναμμένο</button>
+        <div class="leds" id="leds" role="group" aria-label="Χρώμα LED"></div>
         <span class="spec" id="spec"></span>
       </div>
     </div>
@@ -182,9 +198,9 @@ footer{padding:16px max(3vw,16px) 28px;color:var(--mute);font-size:13px;border-t
         <li>Μέσα μόνο LED κερί, ποτέ πραγματική φλόγα.</li>
       </ul>
     </details>
+    <p class="foot">LithoLab · coLab Makerspace, Μουρούζη 51, Πάτρα. Οι φωτογραφίες σου μένουν στον υπολογιστή σου, τίποτα δεν ανεβαίνει πουθενά.</p>
   </aside>
 </main>
-<footer>LithoLab · coLab Makerspace, Μουρούζη 51, Πάτρα. Οι φωτογραφίες σου μένουν στον υπολογιστή σου, τίποτα δεν ανεβαίνει πουθενά.</footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -265,7 +281,7 @@ function sample(k){
 const ADJ0={b:0,c:10,g:1,s:0.6,auto:true};
 const S={sec:'circle',prof:'straight',layout:3,sel:0,panels:[0,1,2,3,4,5].map(k=>({img:sample(k%4),zoom:1,ox:0,oy:0,own:false})),
   adj:{...ADJ0},txt:{on:true,s:'Καλά Χριστούγεννα 2026',h:10,rep:false},
-  dim:{d:80,h:100,tmin:0.8,tmax:3,rim:3,res:0.4},cand:{on:true,c:38,p:20},lid:{on:false,c:0.3},lit:true,view:'lit'};
+  dim:{d:80,h:100,tmin:0.8,tmax:3,rim:3,res:0.4},cand:{on:true,c:38,p:20},lid:{on:false,c:0.3},led:'warm',lit:true,view:'lit'};
 const np=()=>sides()||S.layout;
 
 const ADJ=[['b','Φωτεινότητα',-40,40,1,v=>(v>0?'+':'')+v],['c','Αντίθεση',-30,80,1,v=>(v>0?'+':'')+v],['g','Μεσαίοι τόνοι',0.5,2,0.05,v=>v.toFixed(2)],['s','Ευκρίνεια',0,2,0.1,v=>v.toFixed(1)]];
@@ -428,7 +444,12 @@ function zip(name,data){
 
 /* ---------- colours for the lit view ---------- */
 function glowOf(t){const D=S.dim,a=Math.exp(-K*D.tmax),b=Math.exp(-K*D.tmin);const v=(Math.exp(-K*t)-a)/(b-a);return v<0?0:v>1?1:v;}
-function litRGB(v){const w=Math.pow(v,0.85);return [0.07+0.93*w,0.035+0.76*w,0.03+0.50*w];}
+const LEDS=[['warm','Θερμό λευκό','#ffc98f'],['cool','Ψυχρό λευκό','#eef3ff'],['red','Κόκκινο','#ff4b3e'],['green','Πράσινο','#4fe08a'],['blue','Μπλε','#4d8dff'],['purple','Μωβ','#b46bff'],['pink','Ροζ','#ff74b8'],['rgb','Εναλλαγή χρωμάτων (RGB)','#ff4b3e']];
+let LEDC=[1,0.79,0.56];
+const hexRGB=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+function hslRGB(h){const f=n=>{const k=(n+h*12)%12;return 0.6-0.4*Math.max(-1,Math.min(k-3,9-k,1));};return [f(0),f(8),f(4)];}
+function lum(v){return 0.06+0.94*Math.pow(v,0.85);}
+function litRGB(v){const w=lum(v);return [w*LEDC[0],w*LEDC[1],w*LEDC[2]];}
 
 /* ---------- editor strip ---------- */
 const edc=$('edc'),ed=$('ed');let HM=null;
@@ -543,14 +564,15 @@ function init3D(){
   cv.addEventListener('pointerdown',e=>{d={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';});
   cv.addEventListener('pointermove',e=>{if(!d)return;spin.rotation.y+=(e.clientX-d.x)*0.01;spin.rotation.x=Math.max(-0.6,Math.min(0.8,spin.rotation.x+(e.clientY-d.y)*0.006));d={x:e.clientX,y:e.clientY};G.idle=performance.now();});
   const up=()=>{d=null;cv.style.cursor='grab';};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-  const loop=()=>{if(!reduce&&!d&&performance.now()-G.idle>2500)spin.rotation.y+=0.004;r.render(scene,cam);requestAnimationFrame(loop);};loop();
+  let lastEd=0;const loop=()=>{const now=performance.now();if(!reduce&&!d&&now-G.idle>2500)spin.rotation.y+=0.004;
+    if(S.led==='rgb'&&S.lit&&!reduce){LEDC=hslRGB((now/12000)%1);applyLed();if(HM&&S.view==='lit'&&now-lastEd>150){lastEd=now;drawEditor(HM);}}r.render(scene,cam);requestAnimationFrame(loop);};loop();
 }
 function update3D(m,M){
   if(!G)return;const geo=new THREE.BufferGeometry();
   geo.setAttribute('position',new THREE.BufferAttribute(M.pos,3));geo.setIndex(new THREE.BufferAttribute(M.idx,1));
-  const col=new Float32Array(M.nv*3);col.fill(0.75);
-  for(let i=0;i<m.R*m.W;i++){const c=litRGB(glowOf(m.t[i]));col[i*3]=c[0];col[i*3+1]=c[1];col[i*3+2]=c[2];}
-  for(let i=m.R*m.W;i<2*m.R*m.W;i++){col[i*3]=1;col[i*3+1]=0.72;col[i*3+2]=0.42;}
+  const col=new Float32Array(M.nv*3);col.fill(0.6);
+  for(let i=0;i<m.R*m.W;i++){const w=lum(glowOf(m.t[i]));col[i*3]=col[i*3+1]=col[i*3+2]=w;}
+  for(let i=m.R*m.W;i<2*m.R*m.W;i++){col[i*3]=col[i*3+1]=col[i*3+2]=1;}
   geo.setAttribute('color',new THREE.BufferAttribute(col,3));geo.computeVertexNormals();
   if(G.mesh){G.grp.remove(G.mesh);G.mesh.geometry.dispose();}
   if(G.lidM){G.grp.remove(G.lidM);G.lidM.geometry.dispose();G.lidM=null;}
@@ -559,9 +581,16 @@ function update3D(m,M){
     G.lidM=new THREE.Mesh(lg,S.lit?G.lidLit:G.off);G.lidM.rotation.x=-Math.PI/2;G.grp.add(G.lidM);}
   G.mesh=new THREE.Mesh(geo,S.lit?G.lit:G.off);G.mesh.rotation.x=-Math.PI/2;G.grp.add(G.mesh);
   G.grp.position.y=-m.h/2;G.flame.position.set(0,Math.min(m.h*0.8,(S.cand.on?FLOOR+(S.cand.p>=3?S.cand.p:0):0)+25),0);G.flame.visible=S.lit;
-  const bg=S.lit?'#140b0b':getComputedStyle($('v3')).backgroundColor;G.scene.background=new THREE.Color(bg);
+  applyLed();const bg=S.lit?'#111012':getComputedStyle($('v3')).backgroundColor;G.scene.background=new THREE.Color(bg);
   const dist=Math.max(S.dim.d*1.15,m.h)*2.5;G.cam.position.set(0,m.h*0.22,dist);G.cam.lookAt(0,0,0);
 }
+
+function applyLed(){if(!G)return;G.lit.color.setRGB(LEDC[0],LEDC[1],LEDC[2]);G.flame.material.color.setRGB(Math.min(1,LEDC[0]*1.1),Math.min(1,LEDC[1]*1.1),Math.min(1,LEDC[2]*1.1));G.lidLit.color.setRGB(LEDC[0]*0.42,LEDC[1]*0.42,LEDC[2]*0.42);}
+function renderLeds(){$('leds').innerHTML=LEDS.map(([k,n,c])=>`<button class="led" data-k="${k}" style="--c:${c}" aria-pressed="${k===S.led}" aria-label="${n}" title="${n}"></button>`).join('');}
+function setLed(k){S.led=k;const L=LEDS.find(x=>x[0]===k);LEDC=hexRGB(L[2]);renderLeds();
+  if(!S.lit){S.lit=true;$('litBtn').setAttribute('aria-pressed','true');$('litBtn').textContent='Φως αναμμένο';if(HM)update3D(HM,MP);}
+  applyLed();if(HM)drawEditor(HM);}
+$('leds').addEventListener('click',e=>{const b=e.target.closest('.led');if(b)setLed(b.dataset.k);});
 
 /* ---------- update loop ---------- */
 let pending=false;
@@ -583,7 +612,12 @@ $('export').addEventListener('click',async()=>{
   b.disabled=false;
 });
 
-renderShapes();renderLayout();renderChips();init3D();schedule();
+renderShapes();renderLayout();renderChips();init3D();setLed('warm');schedule();
+[1,2,3,4,5,6].forEach((n,p)=>{const im=new Image();im.onload=()=>{
+  const k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+  const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);try{x.getImageData(0,0,1,1);}catch(e){return;}
+  const P=S.panels[p];if(P.own)return;P.img=c;P.zoom=1;P.ox=0;P.oy=0;$('sampleNote').textContent='Δείγμα: φωτογραφίες ελεύθερες χρήσης (CC0) από το Wikimedia Commons. Βάλε τις δικές σου.';renderChips();schedule();};
+  im.src=`samples/photo-${n}.jpg`;});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(schedule);
 }
 </script>

@@ -20,4 +20,15 @@
 
 Λευκό PLA, όρθιο, γέμισμα 100%, στρώση 0,12 mm, brim 5 mm. Μέσα μπαίνει μόνο LED κερί, ποτέ πραγματική φλόγα.
 
-Ένα αρχείο, `index.html`. Η 3D προεπισκόπηση χρησιμοποιεί το [three.js](https://threejs.org) r128 από CDN.
+Η εφαρμογή είναι ένα αρχείο, `index.html`, μαζί με τις φωτογραφίες δείγματος. Η 3D προεπισκόπηση χρησιμοποιεί το [three.js](https://threejs.org) r128 από CDN.
+
+## Φωτογραφίες δείγματος
+
+Οι αρχικές φωτογραφίες στον φάκελο `samples/` είναι από το Wikimedia Commons, με άδεια **CC0** (ελεύθερες χρήσης, χωρίς υποχρέωση αναφοράς):
+
+1. [Classic winter cabin (Unsplash)](https://commons.wikimedia.org/wiki/File:Classic_winter_cabin_(Unsplash).jpg)
+2. [Reindeer-235247](https://commons.wikimedia.org/wiki/File:Reindeer-235247.jpg)
+3. [A wood cabin in the snow (Unsplash)](https://commons.wikimedia.org/wiki/File:A_wood_cabin_in_the_snow_(Unsplash).jpg)
+4. [Anderlecht Christmas Market (1)](https://commons.wikimedia.org/wiki/File:Anderlecht_Christmas_Market_(1).jpg)
+5. [Christmas candle Greece](https://commons.wikimedia.org/wiki/File:Christmas_candle_Greece.jpg)
+6. [Winter cabin in California (Unsplash LPS zk5MsqA)](https://commons.wikimedia.org/wiki/File:Winter_cabin_in_California_(Unsplash_LPS_zk5MsqA).jpg)
