@@ -239,6 +239,7 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
         <li class="only-candle">Το καπάκι βγαίνει δίπλα, ανάποδα. Για χωριστή εκτύπωση: δεξί κλικ, «Split to objects».</li>
         <li class="only-candle">Μέσα μόνο LED κερί, ποτέ πραγματική φλόγα.</li>
         <li class="only-orn">Τα στολίδια τυπώνονται ξαπλωτά, όπως είναι στο αρχείο, με την εικόνα προς τα πάνω.</li>
+        <li class="only-paint">Χρωματιστό: βγαίνουν δύο αρχεία: το σασί (STL, πλαίσιο και κρίκος) και το ένθετο με τη φωτογραφία (3MF). Το ένθετο μπαίνει από μπροστά και κάθεται στο πατάκι πίσω από το άνοιγμα. Αν παίζει, μια σταγόνα κόλλα στη γωνία.</li>
         <li class="only-orn no-paint">Lithophane: λευκό PLA, γέμισμα 100%, στρώση 0,12 mm. Κρέμασέ το μπροστά από τα λαμπάκια του δέντρου.</li>
         <li class="only-paint">Χρωματιστό: βγαίνει 3MF για το Bambu Studio με στρώση 0,08 mm, γέμισμα 100% και τις αλλαγές νήματος ήδη μέσα. Βάλε στο AMS τα νήματα με τη σειρά της λίστας.</li>
         <li class="only-frame">Πάνελ: λευκό PLA, ξαπλωτό, γέμισμα 100%, στρώση 0,12 mm.</li>
@@ -840,7 +841,7 @@ function ornGrid(p,res){
     for(let j=0;j<nt&&y0+j<bh;j++)for(let i=0;i<bw;i++)L[(y0+j)*bw+i]=Lt[j*bw+i];}
   const T=ornHeights(),H=new Float32Array(N);
   for(let i=0;i<N;i++){if(!mask[i])continue;if(mask[i]===2){const r=(i/cols|0)-wy0,k=i%cols-wx0;H[i]=T.val(L[r*bw+k]);}else H[i]=T.frame;}
-  return {cols,rows,res,bx0,by0,mask,H,wx0,wy0,bw,bh,cx:(bx0+bx1)/2,cy:(by0+by1)/2,w:bx1-bx0,h:by1-by0};
+  return {cols,rows,res,bx0,by0,mask,H,dist,fw,wx0,wy0,bw,bh,cx:(bx0+bx1)/2,cy:(by0+by1)/2,w:bx1-bx0,h:by1-by0};
 }
 function paintPal(){const o=S.orn;return {pc:o.pal.map(hexRGB),fc:hexRGB(o.fc)};}
 function paintIdx(h){const o=S.orn;if(h>o.base+o.span+1e-4)return -1;let k=0;for(let i=0;i<o.thr.length;i++)if(h>=o.base+o.span*o.thr[i]-1e-6)k=i+1;return k;}
@@ -873,8 +874,8 @@ function ornMesh(g,dx,dy,withCol){
 function swapList(){const o=S.orn,up=z=>Math.ceil(z/o.lh-1e-6)*o.lh,L=[[0,o.pal[0],'Χρώμα 1 (βάση)']];
   o.thr.forEach((t,i)=>L.push([up(o.base+o.span*t),o.pal[i+1],'Χρώμα '+(i+2)]));L.push([up(o.base+o.span)+o.lh,o.fc,'Πλαίσιο']);return L;}
 const mm2=v=>v.toFixed(2).replace('.',',');
-function swapText(){return 'PhotoLab · αλλαγές νήματος\nΣτρώση 0,08 mm (πρώτη στρώση 0,16 mm)\n\n'+swapList().map(([z,c,n])=>`${mm2(z)} mm  →  ${n}  ${c}`).join('\n')+'\n';}
-function renderSwaps(){if(!isPaint())return;$('swaps').innerHTML=swapList().map(([z,c,n])=>`<li><span class="sw" style="background:${c}"></span><b>${mm2(z)} mm</b> ${n}</li>`).join('');}
+function swapText(){return 'PhotoLab · αλλαγές νήματος\nΣτρώση 0,08 mm (πρώτη στρώση 0,16 mm)\n\n'+swapList().slice(0,-1).map(([z,c,n])=>`${mm2(z)} mm  →  ${n}  ${c}`).join('\n')+'\n';}
+function renderSwaps(){if(!isPaint())return;$('swaps').innerHTML=swapList().slice(0,-1).map(([z,c,n])=>`<li><span class="sw" style="background:${c}"></span><b>${mm2(z)} mm</b> ${n}</li>`).join('');}
 function renderPal(){const o=S.orn;
   $('ncol').innerHTML=[2,3,4].map(n=>`<button aria-pressed="${n===o.ncol}" data-n="${n}">${n} χρώματα</button>`).join('');
   $('palRows').innerHTML=o.pal.map((c,i)=>`<div class="pal"><input type="color" id="pc_${i}" value="${c}" aria-label="Χρώμα ${i+1}"><span>Χρώμα ${i+1}${i?'':' (βάση, σκούρο)'}</span>${i?`<input type="range" id="pt_${i}" min="0.05" max="0.95" step="0.01" value="${o.thr[i-1]}" aria-label="Από ποια φωτεινότητα ξεκινά το χρώμα ${i+1}">`:''}</div>`).join('');
@@ -995,7 +996,7 @@ const frmRes=()=>{const d=frmDims();return Math.max(S.dim.res*0.75,Math.sqrt(d.W
 /* ---------- update loop ---------- */
 let pending=false;
 function schedule(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;
-  document.body.classList.toggle('orn',isOrn());document.body.classList.toggle('frm',isFrm());$('export').textContent=isOrn()?'Λήψη 3MF':'Λήψη STL';
+  document.body.classList.toggle('orn',isOrn());document.body.classList.toggle('frm',isFrm());$('export').textContent=isPaint()?'Λήψη 3MF + STL':isOrn()?'Λήψη 3MF':'Λήψη STL';
   if(isFrm()){S.sel=0;OG=frmGrid(0,PREV_F);clampP(0);OG=frmGrid(0,PREV_F);OM=ornMesh(OG,0,0,true);VOL=volume(OM);drawOrn(OG);update3DFrm(OG,OM);factsFrm();return;}
   document.body.classList.toggle('paint',isPaint());
   if(isOrn()){if(S.sel>=np())S.sel=0;const pr=isPaint()?S.dim.res/2:PREV_O;OG=ornGrid(S.sel,pr);clampP(S.sel);OG=ornGrid(S.sel,pr);OM=ornMesh(OG,0,0,true);VOL=volume(OM);drawOrn(OG);update3DOrn(OG,OM);factsOrn();renderSwaps();return;}
@@ -1006,19 +1007,36 @@ let DL=null,inClaude=!!(window.claude&&window.claude.use);
 if(inClaude)window.claude.use('downloads').then(d=>{DL=d;}).catch(()=>{});
 function say(t,err){const m=$('msg');m.textContent=t;m.className='msg'+(err?' err':'');}
 // Colour ornament: a Bambu Studio project (.3mf) with one filament per colour and the filament changes already set.
+// Colour ornament in two prints (the lithophane stays one piece). Chassis (STL): frame + hanging loop, with a lip under the rim of the window.
+// Insert (3MF): only the photo; it drops in from the front and sits on the lip, FIT mm clear of the frame all round.
+const FIT=0.2,SEAT_W=1.5,SEAT_Z=0.6;
+function ornParts(g){
+  const {mask,dist,H,fw,res}=g,N=mask.length,lip=fw+SEAT_W/res,clr=fw+Math.max(1,Math.round(FIT/res)),top=SEAT_Z+ornHeights().frame;
+  const cm=new Uint8Array(N),ch=new Float32Array(N),im=new Uint8Array(N);
+  for(let i=0;i<N;i++){if(!mask[i])continue;
+    if(mask[i]===1){cm[i]=1;ch[i]=top;}
+    else{if(dist[i]<=lip){cm[i]=1;ch[i]=SEAT_Z;}if(dist[i]>clr)im[i]=2;}}
+  return {chassis:{...g,mask:cm,H:ch},insert:{...g,mask:im}};
+}
+function dlFile(name,blob){const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);}
 // Every ornament: a Bambu Studio project (.3mf). Lithophane: one white filament, 0.12 mm layers.
 // Colour: one filament per colour, 0.08 mm layers, the filament changes already set.
-async function save3mf(M){
-  const o=S.orn,paint=isPaint(),name=`3d-photo-lab-stolidi-${o.shape}-${paint?'xromata':'litho'}-x${np()}`;
+async function save3mf(M,C){
+  const o=S.orn,paint=isPaint(),name=`3d-photo-lab-stolidi-${o.shape}-${paint?'entheto-xromata':'litho'}-x${np()}`;
   let cols,changes=[],over=null;
-  if(paint){cols=[...o.pal,o.fc];changes=swapList().slice(1).map(([z,c],i)=>({z,ext:i+2,col:c}));}
+  if(paint){cols=[...o.pal];changes=swapList().slice(1,-1).map(([z,c],i)=>({z,ext:i+2,col:c}));}
   else{cols=['#FFFFFF'];over={layer_height:'0.12',initial_layer_print_height:'0.2'};}
   const blob=await bambu3mf(M,cols,changes,'3D Photo Lab · '+ORN[o.shape].name,over),mb=(blob.size/1048576).toFixed(1);
-  const done=paint?`Έτοιμο: ${name}.3mf (${mb} MB). Άνοιξέ το στο Bambu Studio: έχει ${cols.length} νήματα στα χρώματά σου και τις αλλαγές στα σωστά ύψη.`
-    :`Έτοιμο: ${name}.3mf (${mb} MB). Άνοιξέ το στο Bambu Studio: λευκό PLA, στρώση 0,12 mm, γέμισμα 100%.`;
-  if(DL){await DL.save({filename:name+'.3mf',data:blob});say(done);return;}
+  const done=paint?`Έτοιμο το ένθετο: ${name}.3mf (${mb} MB), με ${cols.length} νήματα στα χρώματά σου και τις αλλαγές στα σωστά ύψη.`
+    :`Έτοιμο: ${name}.3mf (${mb} MB), ένα κομμάτι σε λευκό PLA, στρώση 0,12 mm, γέμισμα 100%.`;
+  if(!C){if(DL){await DL.save({filename:name+'.3mf',data:blob});say(done);return;}
+    if(inClaude){say('Η λήψη δεν είναι διαθέσιμη σε αυτή την προβολή. Άνοιξε το πρόγραμμα από τον υπολογιστή του εργαστηρίου.',true);return;}
+    dlFile(name+'.3mf',blob);say(done);return;}
+  const sname=`3d-photo-lab-stolidi-${o.shape}-sasi-x${np()}.stl`,sblob=new Blob([stl(C)],{type:'model/stl'});
+  const both=`${done} Μαζί και το σασί: ${sname}, τύπωσέ το ${paint?'στο χρώμα του πλαισίου':'σε όποιο χρώμα θέλεις'} και βάλε μέσα το ένθετο.`;
+  if(DL){await DL.save({filename:name+'.3mf',data:blob});await DL.save({filename:sname,data:sblob});say(both);return;}
   if(inClaude){say('Η λήψη δεν είναι διαθέσιμη σε αυτή την προβολή. Άνοιξε το πρόγραμμα από τον υπολογιστή του εργαστηρίου.',true);return;}
-  const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name+'.3mf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);say(done);
+  dlFile(name+'.3mf',blob);await new Promise(r=>setTimeout(r,600));dlFile(sname,sblob);say(both);
 }
 $('export').addEventListener('click',async()=>{
   const b=$('export');b.disabled=true;say('Φτιάχνω το αρχείο…');await new Promise(r=>setTimeout(r,30));
@@ -1026,8 +1044,9 @@ $('export').addEventListener('click',async()=>{
     let data,base,extra=[];
     if(isFrm()){const g=frmGrid(0,frmRes());data=stl(ornMesh(g,0,0,false));base=`3d-photo-lab-kadro-${S.frm.ori}`;
       if(S.frm.box)extra=[{name:base+'-kouti.stl',data:stl(frameMesh())}];}
-    else if(isOrn()){const r=S.dim.res/2;let M=null;for(let p=0;p<np();p++){const g=ornGrid(p,r),dx=(p%2)*(g.w+6),dy=-(p/2|0)*(g.h+6),m=ornMesh(g,dx,dy,false);M=M?merge(M,m,0):m;}
-      await save3mf(M);b.disabled=false;return;}
+    else if(isOrn()){const r=S.dim.res/2;let M=null,C=null;for(let p=0;p<np();p++){const g=ornGrid(p,r),dx=(p%2)*(g.w+6),dy=-(p/2|0)*(g.h+6),P=isPaint()?ornParts(g):null,m=ornMesh(P?P.insert:g,dx,dy,false);M=M?merge(M,m,0):m;
+        if(P){const c=ornMesh(P.chassis,dx,dy,false);C=C?merge(C,c,0):c;}}
+      await save3mf(M,C);b.disabled=false;return;}
     else{const m=hmap(S.dim.res);data=stl(withLid(m,mesh(m)));base=`3d-photo-lab-${S.sec}-${S.prof}${S.lid.on?'-kapaki':''}`;}
     const mb=(data.length/1048576).toFixed(1);
     const main=isFrm()?base+'-panel.stl':base+'.stl';
