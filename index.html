@@ -45,6 +45,7 @@ body{background:var(--bg);color:var(--ink);font:15px/1.5 Commissioner,system-ui,
 .pane.on{border:2px solid var(--amber)}
 .pane span{position:absolute;left:6px;top:6px;background:rgba(0,0,0,.55);color:#fff;font-size:13px;padding:0 8px;border-radius:6px;white-space:nowrap}
 .pane.drag{background:rgba(255,184,77,.25)}
+.up{display:flex;align-items:center;gap:12px;flex-wrap:wrap;flex:none}
 .views{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .views small{color:var(--mute);font-size:13px;margin-left:auto}
 .side{align-content:start}
@@ -139,6 +140,7 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
         <span class="spec" id="spec"></span>
       </div>
     </div>
+    <div class="up"><button class="btn main" id="pickBig">📷 Ανέβασε τις φωτογραφίες σου</button><span class="note" id="upNote" style="margin:0">Διάλεξε μία ή περισσότερες (JPG, PNG). Μπαίνουν με τη σειρά, από τη θέση 1.</span></div>
     <div class="ed" id="ed"><canvas id="edc"></canvas></div>
     <div class="views">
       <span class="no-paint" style="display:contents">
@@ -146,7 +148,7 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
       <button class="pill" id="vGray" aria-pressed="false">Πάχος</button></span>
       <small id="panelSize"></small>
     </div>
-    <p class="note" style="margin:0">Σύρε για μετακίνηση, ρόδα για ζουμ, διπλό κλικ ή ρίξε αρχείο για άλλη φωτογραφία.</p>
+    <p class="note" style="margin:0">Σύρε για μετακίνηση, ρόδα για ζουμ, διπλό κλικ ή ρίξε αρχεία πάνω στην εικόνα για δικές σου φωτογραφίες.</p>
   </section>
 
   <aside class="side">
@@ -178,8 +180,9 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
       <p class="note" id="layoutNote" hidden></p>
       <div class="chips" id="chips"></div>
       <div class="row"><label for="zoom">Ζουμ</label><output id="zoomO"></output><input type="range" id="zoom" min="1" max="4" step="0.05"></div>
-      <div class="btns"><button class="btn" id="pick">Αλλαγή φωτογραφίας</button><button class="link" id="center">Επαναφορά θέσης</button></div>
+      <div class="btns"><button class="btn" id="pick">Ανέβασε φωτογραφία εδώ</button><button class="link" id="center">Επαναφορά θέσης</button></div>
       <input type="file" id="file" accept="image/*" hidden>
+      <input type="file" id="files" accept="image/*" multiple hidden>
       <p class="sample" id="sampleNote">Δείγμα: οι αρχικές εικόνες είναι ζωγραφισμένες από το πρόγραμμα.</p>
     </div>
 
@@ -191,7 +194,7 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
       <h2 style="margin-top:16px">Αλλαγές νήματος</h2>
       <ol class="swaps" id="swaps"></ol>
       <div class="btns"><button class="btn" id="copySwaps">Αντιγραφή λίστας</button></div>
-      <p class="note">Στρώση 0,08 mm (πρώτη 0,16 mm). Στην προεπισκόπηση του Bambu Studio πρόσθεσε αλλαγή νήματος σε κάθε ύψος της λίστας.</p>
+      <p class="note">Το 3MF ανοίγει στο Bambu Studio (P1S) έτοιμο: στρώση 0,08 mm (πρώτη 0,16 mm), ένα νήμα για κάθε χρώμα και οι αλλαγές στα ύψη της λίστας. Με AMS γίνονται μόνες τους.</p>
     </div>
 
     <div class="sec">
@@ -237,7 +240,7 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
         <li class="only-candle">Μέσα μόνο LED κερί, ποτέ πραγματική φλόγα.</li>
         <li class="only-orn">Τα στολίδια τυπώνονται ξαπλωτά, όπως είναι στο αρχείο, με την εικόνα προς τα πάνω.</li>
         <li class="only-orn no-paint">Lithophane: λευκό PLA, γέμισμα 100%, στρώση 0,12 mm. Κρέμασέ το μπροστά από τα λαμπάκια του δέντρου.</li>
-        <li class="only-paint">Χρωματιστό: στρώση 0,08 mm, γέμισμα 100%, και άλλαξε νήμα στα ύψη της λίστας. Με AMS οι αλλαγές γίνονται αυτόματα.</li>
+        <li class="only-paint">Χρωματιστό: βγαίνει 3MF για το Bambu Studio με στρώση 0,08 mm, γέμισμα 100% και τις αλλαγές νήματος ήδη μέσα. Βάλε στο AMS τα νήματα με τη σειρά της λίστας.</li>
         <li class="only-frame">Πάνελ: λευκό PLA, ξαπλωτό, γέμισμα 100%, στρώση 0,12 mm.</li>
         <li class="only-frame">Κάδρο: τυπώνεται με την μπροστινή όψη κάτω, χωρίς υποστηρίγματα. Το αυλάκι στην κορυφή γεφυρώνεται κανονικά.</li>
         <li class="only-frame">Φως: ταινία LED USB σε θερμό λευκό, κολλημένη μέσα στο κουτί, ή φωτάκι μπαταρίας (puck). Το πίσω μέρος μένει ανοιχτό για το καλώδιο.</li>
@@ -333,7 +336,7 @@ const isFrm=()=>S.mode==='frm',isFlat=()=>S.mode!=='candle',isOrn=()=>S.mode==='
 /* ---------- state ---------- */
 const ADJ0={b:0,c:10,g:1,s:0.6,auto:true};
 const S={mode:'candle',frm:{ori:'port',L:150,bez:10,dep:25,box:true,fc:'#1e1e1e'},orn:{shape:'ball',w:70,tech:'litho',frame:4,ncol:3,pal:[...PAL[3]],thr:[...THR[3]],fc:'#9b1c24',base:0.4,span:1.2,ftop:0.8,lh:0.08},sec:'circle',prof:'straight',layout:3,sel:0,panels:[0,1,2,3,4,5].map(k=>({img:sample(k%4),zoom:1,ox:0,oy:0,own:false})),
-  adj:{...ADJ0},txt:{on:true,s:'Καλά Χριστούγεννα 2026',h:10,rep:false},
+  adj:{...ADJ0},txt:{on:true,orn:false,s:'Καλά Χριστούγεννα 2026',h:10,rep:false},
   dim:{d:80,h:100,tmin:0.8,tmax:3,rim:3,res:0.4},cand:{on:true,c:38,p:20},lid:{on:false,c:0.3},led:'warm',lit:true,view:'lit'};
 const np=()=>S.mode==='orn'?S.layout:S.mode==='frm'?1:(sides()||S.layout);
 
@@ -505,6 +508,124 @@ function zip(name,data){
   return new Blob([L,nm,data,C,nm,E],{type:'application/zip'});
 }
 
+/* ---------- 3MF for Bambu Studio (colour ornament) ---------- */
+// One object, one filament per colour. The colours change by height, so the file carries
+// Bambu's own per-layer filament changes (Metadata/custom_gcode_per_layer.xml): with AMS they
+// happen by themselves, and the preview shows the real colours.
+// BBS = Bambu Studio project settings (P1S 0.4, 0.08 mm, first layer 0.16 mm, PLA Basic, 100% infill),
+// stored for one filament; bbsConfig() widens the per-filament keys to n. Bambu refuses a project 3MF without it.
+const BBS={"cfg":{"accel_to_decel_enable":"0","accel_to_decel_factor":"50%","activate_air_filtration":["0"],"additional_cooling_fan_speed":["70"],"additional_fan_full_speed_layer":["0"],"alternate_extra_wall":"0","ams_filament_load_time_ams":"0","ams_filament_load_time_ams_lite":"0","ams_filament_load_time_n3f_s":"0","ams_filament_unload_time_ams":"0","ams_filament_unload_time_ams_lite":"0","ams_filament_unload_time_n3f_s":"0","apply_scarf_seam_on_circles":"1","auxiliary_fan":"1","avoid_crossing_wall_includes_support":"0","bed_custom_model":"","bed_custom_texture":"","bed_exclude_area":["0x0","18x0","18x28","0x28"],"bed_heat_soak_area":[],"bed_temperature_formula":"by_first_filament","before_layer_change_gcode":"","best_object_pos":"0.5,0.5","bottom_color_penetration_layers":"7","bottom_shell_layers":"7","bottom_shell_thickness":"0","bottom_surface_density":"100%","bottom_surface_pattern":"monotonic","bridge_angle":"0","bridge_flow":"1","bridge_no_support":"0","bridge_speed":["50","50"],"brim_object_gap":"0.1","brim_type":"no_brim","brim_width":"5","chamber_temperatures":["0"],"change_filament_gcode":"M620 S[next_extruder]A\nM204 S9000\nG1 Z{max_layer_z + 3.0} F1200\n\nG1 X70 F21000\nG1 Y245\nG1 Y265 F3000\nM400\nM106 P1 S0\nM106 P2 S0\n{if old_filament_temp > 142 && next_extruder < 255}\nM104 S[old_filament_temp]\n{endif}\nG1 X90 F3000\nG1 Y255 F4000\nG1 X100 F5000\nG1 X120 F15000\n\nG1 X20 Y50 F21000\nG1 Y-3\n{if toolchange_count == 2}\n; get travel path for change filament\nM620.1 X[travel_point_1_x] Y[travel_point_1_y] F21000 P0\nM620.1 X[travel_point_2_x] Y[travel_point_2_y] F21000 P1\nM620.1 X[travel_point_3_x] Y[travel_point_3_y] F21000 P2\n{endif}\nM620.1 E F[old_filament_e_feedrate] T{nozzle_temperature_range_high[previous_extruder]}\nT[next_extruder]\nM620.1 E F[new_filament_e_feedrate] T{nozzle_temperature_range_high[next_extruder]}\n\n{if next_extruder < 255}\nM400\n\nG92 E0\n{if flush_length_1 > 1}\n; FLUSH_START\n; always use highest temperature to flush\nM400\nM109 S[nozzle_temperature_range_high]\n{if flush_length_1 > 23.7}\nG1 E23.7 F{old_filament_e_feedrate} ; do not need pulsatile flushing for start part\nG1 E{(flush_length_1 - 23.7) * 0.02} F50\nG1 E{(flush_length_1 - 23.7) * 0.23} F{old_filament_e_feedrate}\nG1 E{(flush_length_1 - 23.7) * 0.02} F50\nG1 E{(flush_length_1 - 23.7) * 0.23} F{new_filament_e_feedrate}\nG1 E{(flush_length_1 - 23.7) * 0.02} F50\nG1 E{(flush_length_1 - 23.7) * 0.23} F{new_filament_e_feedrate}\nG1 E{(flush_length_1 - 23.7) * 0.02} F50\nG1 E{(flush_length_1 - 23.7) * 0.23} F{new_filament_e_feedrate}\n{else}\nG1 E{flush_length_1} F{old_filament_e_feedrate}\n{endif}\n; FLUSH_END\nG1 E-[old_retract_length_toolchange] F1800\nG1 E[old_retract_length_toolchange] F300\n{endif}\n\n{if flush_length_2 > 1}\n; FLUSH_START\nG1 E{flush_length_2 * 0.18} F{new_filament_e_feedrate}\nG1 E{flush_length_2 * 0.02} F50\nG1 E{flush_length_2 * 0.18} F{new_filament_e_feedrate}\nG1 E{flush_length_2 * 0.02} F50\nG1 E{flush_length_2 * 0.18} F{new_filament_e_feedrate}\nG1 E{flush_length_2 * 0.02} F50\nG1 E{flush_length_2 * 0.18} F{new_filament_e_feedrate}\nG1 E{flush_length_2 * 0.02} F50\nG1 E{flush_length_2 * 0.18} F{new_filament_e_feedrate}\nG1 E{flush_length_2 * 0.02} F50\n; FLUSH_END\nG1 E-[new_retract_length_toolchange] F1800\nG1 E[new_retract_length_toolchange] F300\n{endif}\n\n{if flush_length_3 > 1}\n; FLUSH_START\nG1 E{flush_length_3 * 0.18} F{new_filament_e_feedrate}\nG1 E{flush_length_3 * 0.02} F50\nG1 E{flush_length_3 * 0.18} F{new_filament_e_feedrate}\nG1 E{flush_length_3 * 0.02} F50\nG1 E{flush_length_3 * 0.18} F{new_filament_e_feedrate}\nG1 E{flush_length_3 * 0.02} F50\nG1 E{flush_length_3 * 0.18} F{new_filament_e_feedrate}\nG1 E{flush_length_3 * 0.02} F50\nG1 E{flush_length_3 * 0.18} F{new_filament_e_feedrate}\nG1 E{flush_length_3 * 0.02} F50\n; FLUSH_END\nG1 E-[new_retract_length_toolchange] F1800\nG1 E[new_retract_length_toolchange] F300\n{endif}\n\n{if flush_length_4 > 1}\n; FLUSH_START\nG1 E{flush_length_4 * 0.18} F{new_filament_e_feedrate}\nG1 E{flush_length_4 * 0.02} F50\nG1 E{flush_length_4 * 0.18} F{new_filament_e_feedrate}\nG1 E{flush_length_4 * 0.02} F50\nG1 E{flush_length_4 * 0.18} F{new_filament_e_feedrate}\nG1 E{flush_length_4 * 0.02} F50\nG1 E{flush_length_4 * 0.18} F{new_filament_e_feedrate}\nG1 E{flush_length_4 * 0.02} F50\nG1 E{flush_length_4 * 0.18} F{new_filament_e_feedrate}\nG1 E{flush_length_4 * 0.02} F50\n; FLUSH_END\n{endif}\n; FLUSH_START\nM400\nM109 S[new_filament_temp]\nG1 E2 F{new_filament_e_feedrate} ;Compensate for filament spillage during waiting temperature\n; FLUSH_END\nM400\nG92 E0\nG1 E-[new_retract_length_toolchange] F1800\nM106 P1 S255\nM400 S3\nG1 X80 F15000\nG1 X60 F15000\nG1 X80 F15000\nG1 X60 F15000; shake to put down garbage\n\nG1 X70 F5000\nG1 X90 F3000\nG1 Y255 F4000\nG1 X100 F5000\nG1 Y265 F5000\nG1 X70 F10000\nG1 X100 F5000\nG1 X70 F10000\nG1 X100 F5000\nG1 X165 F15000; wipe and shake\nG1 Y256 ; move Y to aside, prevent collision\nM400\nG1 Z{max_layer_z + 3.0} F3000\n{if layer_z <= (initial_layer_print_height + 0.001)}\nM204 S[initial_layer_acceleration]\n{else}\nM204 S[default_acceleration]\n{endif}\n{else}\nG1 X[x_after_toolchange] Y[y_after_toolchange] Z[z_after_toolchange] F12000\n{endif}\nM621 S[next_extruder]A","circle_compensation_manual_offset":"0","circle_compensation_speed":["200"],"close_additional_fan_first_x_layers":["1"],"close_fan_the_first_x_layers":["1"],"complete_print_exhaust_fan_speed":["70"],"cool_plate_temp":["35"],"cool_plate_temp_initial_layer":["35"],"cooling_filter_enabled":"0","cooling_perimeter_transition_distance":["10"],"cooling_slowdown_logic":["uniform_cooling"],"counter_coef_1":["0"],"counter_coef_2":["0.008"],"counter_coef_3":["-0.041"],"counter_limit_max":["0.033"],"counter_limit_min":["-0.035"],"counterbore_hole_bridging":"none","curr_bed_type":"Cool Plate","default_acceleration":["10000","10000"],"default_ams_type":"-1","default_filament_colour":[""],"default_filament_profile":["Bambu PLA Basic @BBL P1S 0.4 nozzle"],"default_jerk":"0","default_nozzle_volume_type":["Standard"],"default_print_profile":"0.20mm Standard @BBL X1C","deretraction_speed":["30","30"],"detect_floating_vertical_shell":"1","detect_narrow_internal_solid_infill":"1","detect_overhang_wall":"1","detect_thin_wall":"0","diameter_limit":["50"],"different_settings_to_system":["","",""],"draft_shield":"disabled","during_print_exhaust_fan_speed":["70"],"elefant_foot_compensation":"0.15","embedding_wall_into_infill":"0","enable_arc_fitting":"1","enable_circle_compensation":"0","enable_filament_dynamic_map":"0","enable_height_slowdown":["0","0"],"enable_long_retraction_when_cut":"2","enable_mixed_color_sublayer":"0","enable_order_independent_overlap_carving":"0","enable_overhang_bridge_fan":["1"],"enable_overhang_speed":["1","1"],"enable_pre_heating":"0","enable_pressure_advance":["0"],"enable_prime_tower":"1","enable_support":"0","enable_support_ironing":"0","enable_tower_interface_features":"0","enable_wrapping_detection":"0","enforce_support_layers":"0","eng_plate_temp":["0"],"eng_plate_temp_initial_layer":["0"],"ensure_vertical_shell_thickness":"enabled","exclude_object":"1","extruder_ams_count":[],"extruder_clearance_dist_to_rod":"33","extruder_clearance_height_to_lid":"90","extruder_clearance_height_to_rod":"34","extruder_clearance_max_radius":"68","extruder_colour":["#018001"],"extruder_max_nozzle_count":["1"],"extruder_nozzle_stats":[],"extruder_offset":["0x2"],"extruder_printable_area":[],"extruder_printable_height":[],"extruder_type":["Direct Drive"],"extruder_variant_list":["Direct Drive Standard,Direct Drive High Flow"],"fan_cooling_layer_time":["100"],"fan_direction":"left","fan_max_speed":["100"],"fan_min_speed":["100"],"farthest_point_timelapse":"1","filament_adaptive_volumetric_speed":["0"],"filament_adhesiveness_category":["100"],"filament_bridge_speed":["25"],"filament_change_length":["5"],"filament_change_length_nc":["10"],"filament_colour":["#00AE42"],"filament_cooling_before_tower":["0"],"filament_cost":["19.99"],"filament_density":["1.26"],"filament_deretraction_speed":["nil"],"filament_dev_ams_drying_ams_limitations":["1"],"filament_dev_ams_drying_heat_distortion_temperature":["45"],"filament_dev_ams_drying_temperature":["45"],"filament_dev_ams_drying_time":["12"],"filament_dev_chamber_drying_bed_temperature":["70"],"filament_dev_chamber_drying_time":["12"],"filament_dev_drying_cooling_temperature":["45"],"filament_dev_drying_softening_temperature":["50"],"filament_diameter":["1.75"],"filament_enable_overhang_speed":["1"],"filament_end_gcode":["; filament end gcode \n\n"],"filament_extruder_compatibility":["0"],"filament_extruder_variant":["Direct Drive Standard"],"filament_flow_ratio":["0.98"],"filament_flush_temp":["0"],"filament_flush_temp_fast":["0"],"filament_flush_volumetric_speed":["0"],"filament_ids":["GFA00"],"filament_is_mixed":["0"],"filament_is_support":["0"],"filament_long_retractions_when_cut":["1"],"filament_map":["1"],"filament_map_2":["1"],"filament_map_mode":"Auto For Flush","filament_max_volumetric_speed":["21"],"filament_metal_stickiness":["None"],"filament_minimal_purge_on_wipe_tower":["15"],"filament_mixed_components":[""],"filament_mixed_gradient":["0"],"filament_mixed_gradient_curve":[""],"filament_mixed_gradient_per_part":["0"],"filament_mixed_gradient_range":[""],"filament_mixed_sublayer_ratios":[""],"filament_notes":"","filament_nozzle_map":["1"],"filament_overhang_1_4_speed":["0"],"filament_overhang_2_4_speed":["50"],"filament_overhang_3_4_speed":["30"],"filament_overhang_4_4_speed":["10"],"filament_overhang_totally_speed":["10"],"filament_pre_cooling_temperature":["0"],"filament_pre_cooling_temperature_nc":["0"],"filament_preheat_temperature_delta":["0"],"filament_prime_volume":["30"],"filament_prime_volume_nc":["60"],"filament_printable":["3"],"filament_ramming_travel_time":["0"],"filament_ramming_travel_time_nc":["0"],"filament_ramming_volumetric_speed":["-1"],"filament_ramming_volumetric_speed_nc":["-1"],"filament_retract_before_wipe":["nil"],"filament_retract_length_nc":["14"],"filament_retract_restart_extra":["nil"],"filament_retract_when_changing_layer":["nil"],"filament_retraction_distances_when_cut":["18"],"filament_retraction_length":["nil"],"filament_retraction_minimum_travel":["nil"],"filament_retraction_speed":["nil"],"filament_scarf_gap":["0%"],"filament_scarf_height":["10%"],"filament_scarf_length":["10"],"filament_scarf_seam_type":["none"],"filament_self_index":["1"],"filament_settings_id":["3D Photo Lab PLA"],"filament_shrink":["100%"],"filament_soluble":["0"],"filament_start_gcode":["; filament start gcode\n{if  (bed_temperature[current_extruder] >55)||(bed_temperature_initial_layer[current_extruder] >55)}M106 P3 S200\n{elsif(bed_temperature[current_extruder] >50)||(bed_temperature_initial_layer[current_extruder] >50)}M106 P3 S150\n{elsif(bed_temperature[current_extruder] >45)||(bed_temperature_initial_layer[current_extruder] >45)}M106 P3 S50\n{endif}\nM142 P1 R35 S40\n{if activate_air_filtration[current_extruder] && support_air_filtration}\nM106 P3 S{during_print_exhaust_fan_speed_num[current_extruder]} \n{endif}"],"filament_tower_interface_pre_extrusion_dist":["10"],"filament_tower_interface_pre_extrusion_length":["0"],"filament_tower_interface_print_temp":["-1"],"filament_tower_interface_purge_volume":["20"],"filament_tower_ironing_area":["4"],"filament_type":["PLA"],"filament_velocity_adaptation_factor":["1"],"filament_vendor":["Bambu Lab"],"filament_volume_map":["0"],"filament_wipe":["nil"],"filament_wipe_distance":["nil"],"filament_z_hop":["nil"],"filament_z_hop_types":["nil"],"filename_format":"{input_filename_base}_{filament_type[0]}_{print_time}.gcode","fill_multiline":"1","filter_out_gap_fill":"0","first_layer_print_sequence":["0"],"first_x_layer_fan_speed":["0"],"first_x_layer_part_fan_speed":["0"],"flush_into_infill":"0","flush_into_objects":"0","flush_into_support":"1","flush_multiplier":["1"],"flush_multiplier_fast":["1.2"],"flush_volumes_matrix":["0","280","280","280","280","0","280","280","280","280","0","280","280","280","280","0"],"flush_volumes_vector":["140","140","140","140","140","140","140","140"],"from":"project","full_fan_speed_layer":["0"],"fuzzy_skin":"none","fuzzy_skin_first_layer":"0","fuzzy_skin_mode":"displacement","fuzzy_skin_noise_type":"classic","fuzzy_skin_octaves":"4","fuzzy_skin_persistence":"0.5","fuzzy_skin_point_distance":"0.8","fuzzy_skin_scale":"1","fuzzy_skin_thickness":"0.3","gap_infill_speed":["350","350"],"gcode_add_line_number":"0","gcode_flavor":"marlin","grab_length":["0"],"group_algo_with_time":"0","has_filament_switcher":"0","has_scarf_joint_seam":"0","head_wrap_detect_zone":[],"hole_coef_1":["0"],"hole_coef_2":["-0.008"],"hole_coef_3":["0.23415"],"hole_limit_max":["0.22"],"hole_limit_min":["0.088"],"hot_plate_temp":["55"],"hot_plate_temp_initial_layer":["55"],"hotend_cooling_rate":["2","2"],"hotend_heating_rate":["2","2"],"impact_strength_z":["13.8"],"independent_support_layer_height":"1","infill_combination":"0","infill_direction":"45","infill_instead_top_bottom_surfaces":"0","infill_jerk":"9","infill_lock_depth":"1","infill_rotate_step":"0","infill_shift_step":"0.4","infill_wall_overlap":"15%","inherits_group":["","",""],"initial_layer_acceleration":["500","500"],"initial_layer_flow_ratio":"1","initial_layer_infill_speed":["105","105"],"initial_layer_jerk":"9","initial_layer_line_width":"0.5","initial_layer_print_height":"0.16","initial_layer_speed":["50","50"],"initial_layer_travel_acceleration":["6000","6000"],"inner_wall_acceleration":["0","0"],"inner_wall_jerk":"9","inner_wall_line_width":"0.45","inner_wall_speed":["350","350"],"interface_shells":"0","interlocking_beam":"0","interlocking_beam_layer_count":"2","interlocking_beam_width":"0.8","interlocking_boundary_avoidance":"2","interlocking_depth":"2","interlocking_orientation":"22.5","internal_bridge_support_thickness":"0.8","internal_solid_infill_line_width":"0.42","internal_solid_infill_pattern":"zig-zag","internal_solid_infill_speed":["350","350"],"ironing_direction":"45","ironing_fan_speed":["-1"],"ironing_flow":"8%","ironing_inset":"0.21","ironing_pattern":"zig-zag","ironing_spacing":"0.15","ironing_speed":"30","ironing_type":"no ironing","is_infill_first":"0","layer_change_gcode":"; layer num/total_layer_count: {layer_num+1}/[total_layer_count]\n; update layer progress\nM73 L{layer_num+1}\nM991 S0 P{layer_num} ;notify layer change","layer_height":"0.08","line_width":"0.42","locked_skeleton_infill_pattern":"zigzag","locked_skin_infill_pattern":"crosszag","long_retractions_when_cut":["0","0"],"long_retractions_when_ec":["0"],"machine_bed_mass_Y":"0","machine_end_gcode":";===== date: 20230428 =====================\nM400 ; wait for buffer to clear\nG92 E0 ; zero the extruder\nG1 E-0.8 F1800 ; retract\nG1 Z{max_layer_z + 0.5} F900 ; lower z a little\nG1 X65 Y245 F12000 ; move to safe pos \nG1 Y265 F3000\n\nG1 X65 Y245 F12000\nG1 Y265 F3000\nM140 S0 ; turn off bed\nM106 S0 ; turn off fan\nM106 P2 S0 ; turn off remote part cooling fan\nM106 P3 S0 ; turn off chamber cooling fan\n\nG1 X100 F12000 ; wipe\n; pull back filament to AMS\nM620 S255\nG1 X20 Y50 F12000\nG1 Y-3\nT255\nG1 X65 F12000\nG1 Y265\nG1 X100 F12000 ; wipe\nM621 S255\nM104 S0 ; turn off hotend\n\nM622.1 S1 ; for prev firmware, default turned on\nM1002 judge_flag timelapse_record_flag\nM622 J1\n    M400 ; wait all motion done\n    M991 S0 P-1 ;end smooth timelapse at safe pos\n    M400 S3 ;wait for last picture to be taken\nM623; end of \"timelapse_record_flag\"\n\nM400 ; wait all motion done\nM17 S\nM17 Z0.4 ; lower z motor current to reduce impact if there is something in the bottom\n{if (max_layer_z + 100.0) < 250}\n    G1 Z{max_layer_z + 100.0} F600\n    G1 Z{max_layer_z +98.0}\n{else}\n    G1 Z250 F600\n    G1 Z248\n{endif}\nM400 P100\nM17 R ; restore z current\n\nG90\nG1 X128 Y250 F3600\n\nM220 S100  ; Reset feedrate magnitude\nM201.2 K1.0 ; Reset acc magnitude\nM73.2   R1.0 ;Reset left time magnitude\nM1002 set_gcode_claim_speed_level : 0\n\nM17 X0.8 Y0.8 Z0.5 ; lower motor current to 45% power\n","machine_hotend_change_time":"0","machine_load_filament_time":"29","machine_max_acceleration_e":["5000","5000","5000","5000"],"machine_max_acceleration_extruding":["20000","20000","20000","20000"],"machine_max_acceleration_retracting":["5000","5000","5000","5000"],"machine_max_acceleration_travel":["9000","9000","9000","9000"],"machine_max_acceleration_x":["20000","20000","20000","20000"],"machine_max_acceleration_y":["20000","20000","20000","20000"],"machine_max_acceleration_z":["500","500","500","500"],"machine_max_force_Y":"0","machine_max_jerk_e":["2.5","2.5","2.5","2.5"],"machine_max_jerk_x":["9","9","9","9"],"machine_max_jerk_y":["9","9","9","9"],"machine_max_jerk_z":["3","3","3","3"],"machine_max_printed_mass":"0","machine_max_speed_e":["30","30","30","30"],"machine_max_speed_x":["500","500","500","500"],"machine_max_speed_y":["500","500","500","500"],"machine_max_speed_z":["20","20","20","20"],"machine_min_extruding_rate":["0"],"machine_min_travel_rate":["0"],"machine_pause_gcode":"M400 U1","machine_prepare_compensation_time":"260","machine_start_gcode":"G0 Z20 F9000\nG92 E0; G1 E-10 F1200\nG28\nM970 Q1 A10 B10 C130 K0\nM970 Q1 A10 B131 C250 K1\nM974 Q1 S1 P0\nM970 Q0 A10 B10 C130 H20 K0\nM970 Q0 A10 B131 C250 K1\nM974 Q0 S1 P0\nM220 S100 ;Reset Feedrate\nM221 S100 ;Reset Flowrate\nG29 ;Home\nG90;\nG92 E0 ;Reset Extruder \nG1 Z2.0 F3000 ;Move Z Axis up \nG1 X10.1 Y20 Z0.28 F5000.0 ;Move to start position\nM109 S205;\nG1 X10.1 Y200.0 Z0.28 F1500.0 E15 ;Draw the first line\nG1 X10.4 Y200.0 Z0.28 F5000.0 ;Move to side a little\nG1 X10.4 Y20 Z0.28 F1500.0 E30 ;Draw the second line\nG92 E0 ;Reset Extruder \nG1 X110 Y110 Z2.0 F3000 ;Move Z Axis up","machine_switch_extruder_time":"0","machine_unload_filament_time":"28","master_extruder_id":"1","max_bridge_length":"0","max_layer_height":["0.28"],"max_travel_detour_distance":"0","min_bead_width":"85%","min_feature_size":"25%","min_layer_height":["0.08"],"minimum_sparse_infill_area":"15","mmu_segmented_region_interlocking_depth":"0","mmu_segmented_region_max_width":"0","monotonic_travel_into_wall":"0%","name":"project_settings","no_slow_down_for_cooling_on_outwalls":["0"],"nozzle_diameter":["0.4"],"nozzle_flush_dataset":["0","0"],"nozzle_height":"4.2","nozzle_temperature":["220"],"nozzle_temperature_initial_layer":["220"],"nozzle_temperature_range_high":["240"],"nozzle_temperature_range_low":["190"],"nozzle_type":["stainless_steel","stainless_steel"],"nozzle_volume":["107","107"],"nozzle_volume_type":["Standard"],"only_one_wall_first_layer":"0","ooze_prevention":"0","other_layers_print_sequence":["0"],"other_layers_print_sequence_nums":"0","outer_wall_acceleration":["5000","5000"],"outer_wall_jerk":"9","outer_wall_line_width":"0.42","outer_wall_speed":["200","200"],"overhang_1_4_speed":["60","60"],"overhang_2_4_speed":["30","30"],"overhang_3_4_speed":["10","10"],"overhang_4_4_speed":["10","10"],"overhang_fan_speed":["100"],"overhang_fan_threshold":["50%"],"overhang_threshold_participating_cooling":["95%"],"overhang_totally_speed":["10","10"],"override_filament_scarf_seam_setting":"0","override_process_overhang_speed":["0"],"physical_extruder_map":["0"],"post_process":[],"pre_start_fan_time":["0"],"precise_outer_wall":"0","precise_z_height":"0","pressure_advance":["0.02"],"prime_tower_brim_width":"3","prime_tower_enable_framework":"0","prime_tower_extra_rib_length":"0","prime_tower_fillet_wall":"1","prime_tower_flat_ironing":"0","prime_tower_infill_gap":"150%","prime_tower_lift_height":"-1","prime_tower_lift_speed":"90","prime_tower_max_speed":"90","prime_tower_rib_wall":"1","prime_tower_rib_width":"8","prime_tower_skip_points":"1","prime_tower_width":"35","prime_volume_mode":"Default","print_compatible_printers":["Bambu Lab P1S 0.4 nozzle"],"print_extruder_id":["1","1"],"print_extruder_variant":["Direct Drive Standard","Direct Drive High Flow"],"print_flow_ratio":"1","print_in_clockwise":"0","print_sequence":"by layer","print_settings_id":"3D Photo Lab 0.08mm","printable_area":["0x0","256x0","256x256","0x256"],"printable_height":"250","printer_extruder_id":["1","1"],"printer_extruder_variant":["Direct Drive Standard","Direct Drive High Flow"],"printer_model":"Bambu Lab P1S","printer_notes":"","printer_settings_id":"Bambu Lab P1S 0.4 nozzle","printer_structure":"corexy","printer_technology":"FFF","printer_variant":"0.4","printing_by_object_gcode":"","process_notes":"","raft_contact_distance":"0.1","raft_expansion":"1.5","raft_first_layer_density":"90%","raft_first_layer_expansion":"-1","raft_layers":"0","reduce_crossing_wall":"0","reduce_fan_stop_start_freq":["1"],"reduce_infill_retraction_mode":"Auto","required_nozzle_HRC":["3"],"resolution":"0.012","retract_before_wipe":["0%","0%"],"retract_length_toolchange":["2","2"],"retract_lift_above":["0","0"],"retract_lift_below":["249","249"],"retract_restart_extra":["0","0"],"retract_restart_extra_toolchange":["0","0"],"retract_when_changing_layer":["1","1"],"retraction_distances_when_cut":["18","18"],"retraction_distances_when_ec":["0"],"retraction_length":["0.8","0.8"],"retraction_minimum_travel":["1","1"],"retraction_speed":["30","30"],"role_base_wipe_speed":"1","scan_first_layer":"0","scarf_angle_threshold":"155","seam_gap":"15%","seam_placement_away_from_overhangs":"0","seam_position":"aligned","seam_slope_conditional":"1","seam_slope_entire_loop":"0","seam_slope_gap":"0","seam_slope_inner_walls":"1","seam_slope_min_length":"10","seam_slope_start_height":"10%","seam_slope_steps":"10","seam_slope_type":"none","silent_mode":"0","single_extruder_multi_material":"1","skeleton_infill_density":"15%","skeleton_infill_line_width":"0.45","skin_infill_density":"15%","skin_infill_depth":"2","skin_infill_line_width":"0.45","skirt_distance":"2","skirt_height":"1","skirt_loops":"0","skirt_per_object":"1","slice_closing_radius":"0.049","slicing_mode":"regular","slow_down_for_layer_cooling":["1"],"slow_down_layer_time":["4"],"slow_down_min_speed":["20"],"slowdown_end_acc":["100000","100000"],"slowdown_end_height":["400","400"],"slowdown_end_speed":["1000","1000"],"slowdown_start_acc":["100000","100000"],"slowdown_start_height":["0","0"],"slowdown_start_speed":["1000","1000"],"small_perimeter_speed":["50%","50%"],"small_perimeter_threshold":["0","0"],"smooth_coefficient":"80","smooth_speed_discontinuity_area":"1","solid_infill_filament":"0","sparse_infill_acceleration":["100%","100%"],"sparse_infill_anchor":"400%","sparse_infill_anchor_max":"20","sparse_infill_density":"100%","sparse_infill_filament":"0","sparse_infill_lattice_angle_1":"-45","sparse_infill_lattice_angle_2":"45","sparse_infill_line_width":"0.45","sparse_infill_pattern":"zig-zag","sparse_infill_speed":["450","450"],"spiral_mode":"0","spiral_mode_max_xy_smoothing":"200%","spiral_mode_smooth":"0","standby_temperature_delta":"-5","start_end_points":["30x-3","54x245"],"supertack_plate_temp":["45"],"supertack_plate_temp_initial_layer":["45"],"support_air_filtration":"0","support_angle":"0","support_base_pattern":"default","support_base_pattern_spacing":"2.5","support_bottom_interface_spacing":"0.5","support_bottom_z_distance":"0.08","support_chamber_temp_control":"0","support_cooling_filter":"0","support_critical_regions_only":"0","support_expansion":"0","support_fast_purge_mode":"0","support_filament":"0","support_interface_bottom_layers":"2","support_interface_filament":"0","support_interface_loop_pattern":"0","support_interface_not_for_body":"1","support_interface_pattern":"auto","support_interface_spacing":"0.5","support_interface_speed":["80","80"],"support_interface_top_layers":"2","support_ironing_direction":"0","support_ironing_flow":"10%","support_ironing_inset":"0","support_ironing_pattern":"zig-zag","support_ironing_spacing":"0.15","support_ironing_speed":"30","support_line_width":"0.42","support_object_first_layer_gap":"0.2","support_object_skip_flush":"0","support_object_xy_distance":"0.35","support_on_build_plate_only":"0","support_remove_small_overhang":"1","support_speed":["150","150"],"support_style":"default","support_threshold_angle":"15","support_top_z_distance":"0.08","support_type":"tree(auto)","symmetric_infill_y_axis":"0","temperature_vitrification":["45"],"template_custom_gcode":"","textured_plate_temp":["55"],"textured_plate_temp_initial_layer":["55"],"thick_bridges":"0","thumbnail_size":["50x50"],"time_lapse_gcode":";========Date 20250206========\nM622.1 S1 ; for prev firmware, default turned on\nM1002 judge_flag timelapse_record_flag\nM622 J1\n{if timelapse_type == 0} ; timelapse without wipe tower\nM971 S11 C10 O0\n{elsif timelapse_type == 1} ; timelapse with wipe tower\nG92 E0\nG1 X65 Y245 F20000 ; move to safe pos\nG17\nG2 Z{layer_z} I0.86 J0.86 P1 F20000\nG1 Y265 F3000\nM400 P300\nM971 S11 C10 O0\nG92 E0\nG1 X100 F5000\nG1 Y255 F20000\n{endif}\nM623\n","timelapse_type":"0","top_area_threshold":"200%","top_color_penetration_layers":"9","top_one_wall_type":"all top","top_shell_layers":"9","top_shell_thickness":"0.8","top_solid_infill_flow_ratio":["1","1"],"top_surface_acceleration":["2000","2000"],"top_surface_density":"100%","top_surface_jerk":"9","top_surface_line_width":"0.42","top_surface_pattern":"monotonicline","top_surface_speed":["200","200"],"top_z_overrides_xy_distance":"0","travel_acceleration":["10000","10000"],"travel_jerk":"9","travel_short_distance_acceleration":["250","250"],"travel_speed":["500","500"],"travel_speed_z":["0","0"],"tree_support_branch_angle":"45","tree_support_branch_diameter":"2","tree_support_branch_diameter_angle":"5","tree_support_branch_distance":"5","tree_support_wall_count":"-1","upward_compatible_machine":["Bambu Lab P1P 0.4 nozzle","Bambu Lab X1 0.4 nozzle","Bambu Lab X1 Carbon 0.4 nozzle","Bambu Lab X1E 0.4 nozzle","Bambu Lab A1 0.4 nozzle","Bambu Lab H2D 0.4 nozzle","Bambu Lab H2D Pro 0.4 nozzle","Bambu Lab H2S 0.4 nozzle","Bambu Lab P2S 0.4 nozzle","Bambu Lab H2C 0.4 nozzle","Bambu Lab X2D 0.4 nozzle","Bambu Lab A2L 0.4 nozzle"],"use_firmware_retraction":"0","use_relative_e_distances":"1","version":"02.08.02.61","vertical_shell_speed":["80%","80%"],"volumetric_speed_coefficients":["0 0 0 0 0 0"],"wall_distribution_count":"1","wall_filament":"0","wall_generator":"classic","wall_loops":"2","wall_sequence":"inner wall/outer wall","wall_transition_angle":"10","wall_transition_filter_deviation":"25%","wall_transition_length":"100%","wipe":["1","1"],"wipe_distance":["2","2"],"wipe_speed":"80%","wipe_tower_no_sparse_layers":"0","wipe_tower_rotation_angle":"0","wipe_tower_x":["15"],"wipe_tower_y":["220"],"wrapping_detection_gcode":"","wrapping_detection_layers":"20","wrapping_exclude_area":[],"xy_contour_compensation":"0","xy_hole_compensation":"0","z_direction_outwall_speed_continuous":"0","z_hop":["0.4","0.4"],"z_hop_types":["Auto Lift","Auto Lift"]},"per":["activate_air_filtration","additional_cooling_fan_speed","additional_fan_full_speed_layer","chamber_temperatures","circle_compensation_speed","close_additional_fan_first_x_layers","close_fan_the_first_x_layers","complete_print_exhaust_fan_speed","cool_plate_temp","cool_plate_temp_initial_layer","cooling_perimeter_transition_distance","cooling_slowdown_logic","counter_coef_1","counter_coef_2","counter_coef_3","counter_limit_max","counter_limit_min","diameter_limit","different_settings_to_system","during_print_exhaust_fan_speed","eng_plate_temp","eng_plate_temp_initial_layer","fan_cooling_layer_time","fan_max_speed","fan_min_speed","filament_adaptive_volumetric_speed","filament_adhesiveness_category","filament_bridge_speed","filament_change_length","filament_cooling_before_tower","filament_cost","filament_density","filament_deretraction_speed","filament_dev_ams_drying_ams_limitations","filament_dev_ams_drying_heat_distortion_temperature","filament_dev_ams_drying_temperature","filament_dev_ams_drying_time","filament_dev_chamber_drying_bed_temperature","filament_dev_chamber_drying_time","filament_dev_drying_cooling_temperature","filament_dev_drying_softening_temperature","filament_diameter","filament_enable_overhang_speed","filament_end_gcode","filament_extruder_compatibility","filament_extruder_variant","filament_flow_ratio","filament_flush_temp","filament_flush_temp_fast","filament_flush_volumetric_speed","filament_ids","filament_is_support","filament_long_retractions_when_cut","filament_max_volumetric_speed","filament_metal_stickiness","filament_minimal_purge_on_wipe_tower","filament_overhang_1_4_speed","filament_overhang_2_4_speed","filament_overhang_3_4_speed","filament_overhang_4_4_speed","filament_overhang_totally_speed","filament_pre_cooling_temperature","filament_pre_cooling_temperature_nc","filament_preheat_temperature_delta","filament_prime_volume","filament_prime_volume_nc","filament_printable","filament_ramming_travel_time","filament_ramming_travel_time_nc","filament_ramming_volumetric_speed","filament_ramming_volumetric_speed_nc","filament_retract_before_wipe","filament_retract_length_nc","filament_retract_restart_extra","filament_retract_when_changing_layer","filament_retraction_distances_when_cut","filament_retraction_length","filament_retraction_minimum_travel","filament_retraction_speed","filament_scarf_gap","filament_scarf_height","filament_scarf_length","filament_scarf_seam_type","filament_self_index","filament_settings_id","filament_shrink","filament_soluble","filament_start_gcode","filament_tower_interface_pre_extrusion_dist","filament_tower_interface_pre_extrusion_length","filament_tower_interface_print_temp","filament_tower_interface_purge_volume","filament_tower_ironing_area","filament_type","filament_velocity_adaptation_factor","filament_vendor","filament_wipe","filament_wipe_distance","filament_z_hop","filament_z_hop_types","full_fan_speed_layer","hole_coef_1","hole_coef_2","hole_coef_3","hole_limit_max","hole_limit_min","hot_plate_temp","hot_plate_temp_initial_layer","impact_strength_z","inherits_group","long_retractions_when_ec","no_slow_down_for_cooling_on_outwalls","nozzle_temperature","nozzle_temperature_initial_layer","nozzle_temperature_range_high","nozzle_temperature_range_low","overhang_fan_speed","overhang_fan_threshold","override_process_overhang_speed","reduce_fan_stop_start_freq","required_nozzle_HRC","retraction_distances_when_ec","slow_down_for_layer_cooling","slow_down_layer_time","slow_down_min_speed","supertack_plate_temp","supertack_plate_temp_initial_layer","temperature_vitrification","textured_plate_temp","textured_plate_temp_initial_layer","volumetric_speed_coefficients"]};
+function bbsConfig(cols){
+  const n=cols.length,c=JSON.parse(JSON.stringify(BBS.cfg));
+  for(const k of BBS.per){const v=c[k];if(Array.isArray(v)&&v.length)c[k]=Array(n).fill(v[0]).concat(v.slice(1));}
+  c.filament_colour=cols.map(x=>x.toUpperCase());c.default_filament_colour=c.filament_colour.slice();
+  c.flush_volumes_matrix=[];for(let i=0;i<n;i++)for(let j=0;j<n;j++)c.flush_volumes_matrix.push(i===j?'0':'280');
+  return JSON.stringify(c,null,4);
+}
+function crcUpd(c,u){if(!CRC)crc32(new Uint8Array(0));for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return c;}
+// Pack one file, deflated when the browser can (CompressionStream), stored otherwise. parts: strings or bytes, or a generator of them.
+async function packFile(name,parts){
+  const enc=new TextEncoder();let crc=0xFFFFFFFF,len=0;
+  const it=typeof parts==='function'?parts():(Array.isArray(parts)?parts:[parts]);
+  if(typeof CompressionStream==='undefined'){const bufs=[];for(const p of it){const u=typeof p==='string'?enc.encode(p):p;crc=crcUpd(crc,u);len+=u.length;bufs.push(u);}
+    const data=new Uint8Array(len);let o=0;for(const u of bufs){data.set(u,o);o+=u.length;}return {name,crc:(crc^0xFFFFFFFF)>>>0,len,data,method:0};}
+  const cs=new CompressionStream('deflate-raw'),w=cs.writable.getWriter(),out=new Response(cs.readable).arrayBuffer();
+  for(const p of it){const u=typeof p==='string'?enc.encode(p):p;crc=crcUpd(crc,u);len+=u.length;await w.write(u);}
+  await w.close();
+  return {name,crc:(crc^0xFFFFFFFF)>>>0,len,data:new Uint8Array(await out),method:8};
+}
+function zipPacked(E){
+  const parts=[],cds=[];let off=0;const date=((2026-1980)<<9)|(12<<5)|1;
+  for(const f of E){const nm=new TextEncoder().encode(f.name),L=new DataView(new ArrayBuffer(30)),C=new DataView(new ArrayBuffer(46));
+    L.setUint32(0,0x04034b50,true);L.setUint16(4,20,true);L.setUint16(6,0x0800,true);L.setUint16(8,f.method,true);L.setUint16(12,date,true);L.setUint32(14,f.crc,true);L.setUint32(18,f.data.length,true);L.setUint32(22,f.len,true);L.setUint16(26,nm.length,true);
+    C.setUint32(0,0x02014b50,true);C.setUint16(4,20,true);C.setUint16(6,20,true);C.setUint16(8,0x0800,true);C.setUint16(10,f.method,true);C.setUint16(14,date,true);C.setUint32(16,f.crc,true);C.setUint32(20,f.data.length,true);C.setUint32(24,f.len,true);C.setUint16(28,nm.length,true);C.setUint32(42,off,true);
+    parts.push(L,nm,f.data);cds.push(C,nm);off+=30+nm.length+f.data.length;}
+  const cdSize=cds.reduce((a,x)=>a+x.byteLength,0),Z=new DataView(new ArrayBuffer(22));
+  Z.setUint32(0,0x06054b50,true);Z.setUint16(8,E.length,true);Z.setUint16(10,E.length,true);Z.setUint32(12,cdSize,true);Z.setUint32(16,off,true);
+  return new Blob([...parts,...cds,Z],{type:'model/3mf'});
+}
+const xmlEsc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+// M: closed mesh in mm (z from 0). cols: filament colours, first = first layer. changes: [{z,ext,col}], z = height where that filament starts.
+async function bambu3mf(M,cols,changes,name){
+  const {pos:p,idx:I,nv}=M;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+  for(let i=0;i<nv;i++){const x=p[i*3],y=p[i*3+1];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+  // front-right of the 256 mm plate; the prime tower stays at the back-left
+  const tx=(Math.max(10-x0,246-x1)).toFixed(3),ty=(Math.min(246-y1,10-y0)).toFixed(3);
+  const head=`<?xml version="1.0" encoding="UTF-8"?>
+<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:BambuStudio="http://schemas.bambulab.com/package/2021">
+ <metadata name="Application">BambuStudio-02.08.02.61</metadata>
+ <metadata name="BambuStudio:3mfVersion">1</metadata>
+ <metadata name="Title">${xmlEsc(name)}</metadata>
+ <resources>
+  <object id="1" type="model">
+   <mesh>
+    <vertices>
+`;
+  const tail=`    </triangles>
+   </mesh>
+  </object>
+ </resources>
+ <build>
+  <item objectid="1" transform="1 0 0 0 1 0 0 0 1 ${tx} ${ty} 0" printable="1"/>
+ </build>
+</model>
+`;
+  const r=v=>Math.round(v*1000)/1000;
+  function* model(){yield head;let s='';
+    for(let i=0;i<nv;i++){s+=`<vertex x="${r(p[i*3])}" y="${r(p[i*3+1])}" z="${r(p[i*3+2])}"/>\n`;if(s.length>1<<20){yield s;s='';}}
+    s+='    </vertices>\n    <triangles>\n';
+    for(let f=0;f<I.length;f+=3){s+=`<triangle v1="${I[f]}" v2="${I[f+1]}" v3="${I[f+2]}"/>\n`;if(s.length>1<<20){yield s;s='';}}
+    yield s+tail;}
+  const settings=`<?xml version="1.0" encoding="UTF-8"?>
+<config>
+  <object id="1">
+    <metadata key="name" value="${xmlEsc(name)}"/>
+    <metadata key="extruder" value="1"/>
+    <part id="1" subtype="normal_part">
+      <metadata key="name" value="${xmlEsc(name)}"/>
+      <metadata key="extruder" value="1"/>
+    </part>
+  </object>
+  <plate>
+    <metadata key="plater_id" value="1"/>
+    <metadata key="plater_name" value=""/>
+    <metadata key="locked" value="false"/>
+    <model_instance>
+      <metadata key="object_id" value="1"/>
+      <metadata key="instance_id" value="0"/>
+      <metadata key="identify_id" value="100"/>
+    </model_instance>
+  </plate>
+</config>
+`;
+  const gcodes=`<?xml version="1.0" encoding="utf-8"?>
+<custom_gcodes_per_layer>
+<plate>
+<plate_info id="1"/>
+${changes.map(c=>`<layer top_z="${c.z.toFixed(3)}" type="2" extruder="${c.ext}" color="${c.col.toUpperCase()}" extra="" gcode="tool_change"/>`).join('\n')}
+<mode value="MultiAsSingle"/>
+</plate>
+</custom_gcodes_per_layer>
+`;
+  const E=[];
+  E.push(await packFile('[Content_Types].xml',`<?xml version="1.0" encoding="UTF-8"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+ <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+ <Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>
+</Types>
+`));
+  E.push(await packFile('_rels/.rels',`<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+ <Relationship Target="/3D/3dmodel.model" Id="rel-1" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>
+</Relationships>
+`));
+  E.push(await packFile('3D/3dmodel.model',model));
+  E.push(await packFile('Metadata/model_settings.config',settings));
+  E.push(await packFile('Metadata/custom_gcode_per_layer.xml',gcodes));
+  E.push(await packFile('Metadata/project_settings.config',bbsConfig(cols)));
+  return zipPacked(E);
+}
+
 /* ---------- colours for the lit view ---------- */
 function glowOf(t){const D=S.dim,a=Math.exp(-K*D.tmax),b=Math.exp(-K*D.tmin);const v=(Math.exp(-K*t)-a)/(b-a);return v<0?0:v>1?1:v;}
 const LEDS=[['warm','Θερμό λευκό','#ffc98f'],['cool','Ψυχρό λευκό','#eef3ff'],['red','Κόκκινο','#ff4b3e'],['green','Πράσινο','#4fe08a'],['blue','Μπλε','#4d8dff'],['purple','Μωβ','#b46bff'],['pink','Ροζ','#ff74b8'],['rgb','Εναλλαγή χρωμάτων (RGB)','#ff4b3e']];
@@ -544,7 +665,7 @@ ed.addEventListener('wheel',e=>{const pn=e.target.closest('.pane');if(!pn)return
 ed.addEventListener('dblclick',e=>{const pn=e.target.closest('.pane');if(!pn)return;S.sel=+pn.dataset.p;renderChips();$('file').click();});
 ed.addEventListener('dragover',e=>{e.preventDefault();const pn=e.target.closest('.pane');ed.querySelectorAll('.pane').forEach(el=>el.classList.toggle('drag',el===pn));});
 ed.addEventListener('dragleave',()=>ed.querySelectorAll('.pane').forEach(el=>el.classList.remove('drag')));
-ed.addEventListener('drop',e=>{e.preventDefault();const pn=e.target.closest('.pane');ed.querySelectorAll('.pane').forEach(el=>el.classList.remove('drag'));if(!pn)return;const f=e.dataTransfer.files&&e.dataTransfer.files[0];if(f){S.sel=+pn.dataset.p;loadFile(f,S.sel);}});
+ed.addEventListener('drop',e=>{e.preventDefault();const pn=e.target.closest('.pane');ed.querySelectorAll('.pane').forEach(el=>el.classList.remove('drag'));if(!pn)return;const fs=e.dataTransfer.files?[...e.dataTransfer.files]:[];if(fs.length){S.sel=+pn.dataset.p;loadMany(fs,S.sel);}});
 function clampP(p){
   let ap;if(isFlat()){if(!OG)return;ap=OG.bw/OG.bh;}else{if(!HM||!HM.ranges[p])return;const [x0,x1]=HM.ranges[p];ap=(x1-x0)/HM.ni;}
   const P=S.panels[p],ia=P.img.width/P.img.height;
@@ -574,15 +695,26 @@ function renderChips(){
   $('zoom').value=S.panels[S.sel].zoom;$('zoomO').textContent=Math.round(S.panels[S.sel].zoom*100)+'%';
   $('sampleNote').hidden=S.panels.slice(0,np()).every(P=>P.own);
 }
-$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;S.sel=+b.dataset.p;renderChips();schedule();});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const p=+b.dataset.p;if(p===S.sel){$('file').click();return;}S.sel=p;renderChips();schedule();});
 $('pick').addEventListener('click',()=>$('file').click());
 $('file').addEventListener('change',e=>{const f=e.target.files[0];if(f)loadFile(f,S.sel);e.target.value='';});
+$('pickBig').addEventListener('click',()=>$('files').click());
+$('files').addEventListener('change',e=>{loadMany([...e.target.files],0);e.target.value='';});
+// Several photos at once: fill slots in order from `start`; grow the photo count where the layout allows it.
+function loadMany(fs,start){
+  fs=fs.filter(f=>f.type.startsWith('image/')||/\.(jpe?g|png|webp|gif|bmp|heic)$/i.test(f.name));if(!fs.length)return;
+  const free=S.mode==='orn'||(S.mode==='candle'&&!sides());
+  if(free&&fs.length>1){S.layout=Math.min(4,Math.max(S.layout,start+fs.length));renderLayout();}
+  const n=Math.min(fs.length,np()-start);say('');fs.slice(0,n).forEach((f,i)=>loadFile(f,start+i,true));
+  S.sel=start;renderChips();schedule();
+  if(fs.length>n)say(`Χωράνε ${np()} φωτογραφίες σε αυτό το σχήμα· μπήκαν οι πρώτες ${n}.`);
+}
 $('center').addEventListener('click',()=>{Object.assign(S.panels[S.sel],{zoom:1,ox:0,oy:0});renderChips();schedule();});
 $('zoom').addEventListener('input',e=>{S.panels[S.sel].zoom=+e.target.value;clampP(S.sel);$('zoomO').textContent=Math.round(+e.target.value*100)+'%';schedule();});
-function loadFile(f,p){
+function loadFile(f,p,quiet){
   const u=URL.createObjectURL(f),im=new Image();
   im.onload=()=>{const k=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
-    c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);Object.assign(S.panels[p],{img:c,zoom:1,ox:0,oy:0,own:true});say('');renderChips();schedule();};
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);Object.assign(S.panels[p],{img:c,zoom:1,ox:0,oy:0,own:true});if(!quiet)say('');renderChips();schedule();};
   im.onerror=()=>{URL.revokeObjectURL(u);say('Δεν άνοιξε αυτό το αρχείο. Δοκίμασε JPG ή PNG (οι φωτογραφίες HEIC του iPhone θέλουν πρώτα μετατροπή).',true);};
   im.src=u;
 }
@@ -592,7 +724,8 @@ sliders('adj',ADJ,S.adj,'a_');sliders('dims',DIM,S.dim,'d_');sliders('adv',ADV,S
 $('lidOn').checked=S.lid.on;$('lidOn').addEventListener('change',e=>{S.lid.on=e.target.checked;schedule();});
 $('auto').checked=S.adj.auto;$('auto').addEventListener('change',e=>{S.adj.auto=e.target.checked;schedule();});
 $('adjReset').addEventListener('click',()=>{Object.assign(S.adj,ADJ0);syncAll();schedule();});
-$('txtOn').checked=S.txt.on;$('txtOn').addEventListener('change',e=>{S.txt.on=e.target.checked;schedule();});
+// Ornaments have their own switch, off by default: no greeting unless the user ticks it.
+$('txtOn').checked=S.txt.on;$('txtOn').addEventListener('change',e=>{if(isOrn())S.txt.orn=e.target.checked;else S.txt.on=e.target.checked;schedule();});
 $('txt').value=S.txt.s;$('txt').addEventListener('input',e=>{S.txt.s=e.target.value;schedule();});
 $('rep').checked=S.txt.rep;$('rep').addEventListener('change',e=>{S.txt.rep=e.target.checked;schedule();});
 $('floorOn').checked=S.cand.on;$('floorOn').addEventListener('change',e=>{S.cand.on=e.target.checked;$('candleRows').hidden=!S.cand.on;schedule();});
@@ -628,7 +761,7 @@ function init3D(){
   const lit=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}),off=new THREE.MeshStandardMaterial({color:0xf3efe8,roughness:0.6,metalness:0,side:THREE.DoubleSide});
   const flame=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),new THREE.MeshBasicMaterial({color:0xffc66b}));flame.scale.set(4,7,4);grp.add(flame);
   const lidLit=new THREE.MeshBasicMaterial({color:0x8a5a3a,side:THREE.DoubleSide});
-  const paint=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.75,metalness:0,side:THREE.DoubleSide});
+  const paint=new THREE.MeshStandardMaterial({roughness:0.6,metalness:0,side:THREE.DoubleSide});
   const back=new THREE.Mesh(new THREE.CircleGeometry(1,64),new THREE.MeshBasicMaterial({color:0xffc98f,transparent:true,opacity:0.5}));back.visible=false;grp.add(back);
   const frmMat=new THREE.MeshStandardMaterial({color:0x1e1e1e,roughness:0.7,metalness:0,side:THREE.DoubleSide});
   G={r,scene,cam,grp,spin,lit,off,lidLit,paint,back,flame,frmMat,mesh:null,lidM:null,frameM:null,idle:0};
@@ -702,7 +835,7 @@ function ornGrid(p,res){
   for(let i=0;i<N;i++)if(mask[i]&&dist[i]>fw&&dist[i]<1e8){mask[i]=2;const r=i/cols|0,k=i%cols;if(k<wx0)wx0=k;if(k>wx1)wx1=k;if(r<wy0)wy0=r;if(r>wy1)wy1=r;}
   if(wx1<0){wx0=wy0=0;wx1=wy1=1;}
   const bw=wx1-wx0+1,bh=wy1-wy0+1,L=adjust(composeBox(S.panels[p],bw,bh),bw,bh);
-  if(S.txt.on&&S.txt.s.trim()){const nt=Math.max(4,Math.min(Math.round(S.txt.h*0.8/res),Math.floor(bh*0.22))),Lt=textBand(bw,nt),y0=Math.round(bh*0.74);
+  if(S.txt.orn&&S.txt.s.trim()){const nt=Math.max(4,Math.min(Math.round(S.txt.h*0.8/res),Math.floor(bh*0.22))),Lt=textBand(bw,nt),y0=Math.round(bh*0.74);
     for(let j=0;j<nt&&y0+j<bh;j++)for(let i=0;i<bw;i++)L[(y0+j)*bw+i]=Lt[j*bw+i];}
   const T=ornHeights(),H=new Float32Array(N);
   for(let i=0;i<N;i++){if(!mask[i])continue;if(mask[i]===2){const r=(i/cols|0)-wy0,k=i%cols-wx0;H[i]=T.val(L[r*bw+k]);}else H[i]=T.frame;}
@@ -734,8 +867,10 @@ function ornMesh(g,dx,dy,withCol){
     if(!Q(k-1,r))W(a,d);if(!Q(k,r+1))W(d,c);if(!Q(k+1,r))W(c,b);if(!Q(k,r-1))W(b,a);}
   return {pos,idx,nv:2*nv,col};
 }
+// Each height is the TOP of the first layer in the new filament (as in Bambu Studio's layer slider).
+// The photo's lightest spots reach base+span, so the frame filament starts one layer above that.
 function swapList(){const o=S.orn,up=z=>Math.ceil(z/o.lh-1e-6)*o.lh,L=[[0,o.pal[0],'Χρώμα 1 (βάση)']];
-  o.thr.forEach((t,i)=>L.push([up(o.base+o.span*t),o.pal[i+1],'Χρώμα '+(i+2)]));L.push([up(o.base+o.span),o.fc,'Πλαίσιο']);return L;}
+  o.thr.forEach((t,i)=>L.push([up(o.base+o.span*t),o.pal[i+1],'Χρώμα '+(i+2)]));L.push([up(o.base+o.span)+o.lh,o.fc,'Πλαίσιο']);return L;}
 const mm2=v=>v.toFixed(2).replace('.',',');
 function swapText(){return 'PhotoLab · αλλαγές νήματος\nΣτρώση 0,08 mm (πρώτη στρώση 0,16 mm)\n\n'+swapList().map(([z,c,n])=>`${mm2(z)} mm  →  ${n}  ${c}`).join('\n')+'\n';}
 function renderSwaps(){if(!isPaint())return;$('swaps').innerHTML=swapList().map(([z,c,n])=>`<li><span class="sw" style="background:${c}"></span><b>${mm2(z)} mm</b> ${n}</li>`).join('');}
@@ -757,10 +892,27 @@ function drawOrn(g){
   const s=document.createElement('span');s.textContent=(S.sel+1)+(S.panels[S.sel].own?'':' · δείγμα');e.appendChild(s);ed.appendChild(e);
   $('panelSize').textContent=isFrm()?`Πάνελ: ${g.w.toFixed(0)} × ${g.h.toFixed(0)} mm`:`Στολίδι ${S.sel+1}: ${g.w.toFixed(0)} × ${g.h.toFixed(0)} mm`;
 }
+// Colour ornament preview, as it comes off the printer: the colour depends only on the height of the layer
+// (sharp edges where the filament changes), with a faint line at every 0.08 mm layer. A height texture does it,
+// so the colours never blend between neighbouring vertices.
+function paintPrint(geo,M){
+  const o=S.orn,lh=o.lh,first=0.16,step=0.01,L=swapList(),zmax=ornHeights().frame+lh,n=Math.ceil(zmax/step)+1;
+  const topOf=z=>z<=first+1e-6?first:first+Math.ceil((z-first)/lh-1e-6)*lh;
+  const colAt=t=>{let c=L[0][1];for(const [z,cc] of L)if(z<=t+1e-6)c=cc;return hexRGB(c);};
+  const d=new Uint8Array(n*4);
+  for(let i=0;i<n;i++){const z=(i+0.5)*step,t=topOf(z),bot=t<=first+1e-6?0:t-lh,line=z-bot<step*1.01&&bot>0?0.86:1,c=colAt(t);
+    d[i*4]=c[0]*255*line;d[i*4+1]=c[1]*255*line;d[i*4+2]=c[2]*255*line;d[i*4+3]=255;}
+  const tex=new THREE.DataTexture(d,1,n,THREE.RGBAFormat);tex.magFilter=tex.minFilter=THREE.NearestFilter;tex.needsUpdate=true;
+  const p=M.pos,nv=p.length/3,uv=new Float32Array(nv*2),top=n*step;
+  for(let i=0;i<nv;i++){uv[i*2]=0.5;uv[i*2+1]=Math.max(0,p[i*3+2]-lh/4)/top;}
+  geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+  if(G.paint.map)G.paint.map.dispose();G.paint.map=tex;G.paint.needsUpdate=true;
+}
 function update3DOrn(g,M){
   if(!G)return;const geo=new THREE.BufferGeometry();
   geo.setAttribute('position',new THREE.BufferAttribute(M.pos,3));geo.setIndex(new THREE.BufferAttribute(M.idx,1));geo.setAttribute('color',new THREE.BufferAttribute(M.col,3));geo.computeVertexNormals();
   dropMeshes();
+  if(isPaint())paintPrint(geo,M);
   const lit=!isPaint()&&S.lit;
   G.mesh=new THREE.Mesh(geo,isPaint()?G.paint:(S.lit?G.lit:G.off));G.mesh.rotation.set(0,0,0);G.mesh.position.set(0,0,0);G.grp.add(G.mesh);
   G.grp.position.set(-g.cx,g.cy,-ornHeights().frame/2);G.flame.visible=false;
@@ -842,16 +994,26 @@ const frmRes=()=>{const d=frmDims();return Math.max(S.dim.res*0.75,Math.sqrt(d.W
 /* ---------- update loop ---------- */
 let pending=false;
 function schedule(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;
-  document.body.classList.toggle('orn',isOrn());document.body.classList.toggle('frm',isFrm());
+  document.body.classList.toggle('orn',isOrn());document.body.classList.toggle('frm',isFrm());$('export').textContent=isPaint()?'Λήψη 3MF':'Λήψη STL';
   if(isFrm()){S.sel=0;OG=frmGrid(0,PREV_F);clampP(0);OG=frmGrid(0,PREV_F);OM=ornMesh(OG,0,0,true);VOL=volume(OM);drawOrn(OG);update3DFrm(OG,OM);factsFrm();return;}
   document.body.classList.toggle('paint',isPaint());
-  if(isOrn()){if(S.sel>=np())S.sel=0;OG=ornGrid(S.sel,PREV_O);clampP(S.sel);OG=ornGrid(S.sel,PREV_O);OM=ornMesh(OG,0,0,true);VOL=volume(OM);drawOrn(OG);update3DOrn(OG,OM);factsOrn();renderSwaps();return;}
+  if(isOrn()){if(S.sel>=np())S.sel=0;const pr=isPaint()?S.dim.res/2:PREV_O;OG=ornGrid(S.sel,pr);clampP(S.sel);OG=ornGrid(S.sel,pr);OM=ornMesh(OG,0,0,true);VOL=volume(OM);drawOrn(OG);update3DOrn(OG,OM);factsOrn();renderSwaps();return;}
   HM=hmap(PREV);for(let p=0;p<np();p++)clampP(p);MP=mesh(HM);VOL=volume(MP)+(S.lid.on?volume(lidMesh(HM)):0);drawEditor(HM);update3D(HM,MP);facts();});}
 
 /* ---------- export ---------- */
 let DL=null,inClaude=!!(window.claude&&window.claude.use);
 if(inClaude)window.claude.use('downloads').then(d=>{DL=d;}).catch(()=>{});
 function say(t,err){const m=$('msg');m.textContent=t;m.className='msg'+(err?' err':'');}
+// Colour ornament: a Bambu Studio project (.3mf) with one filament per colour and the filament changes already set.
+async function save3mf(M){
+  const o=S.orn,cols=[...o.pal,o.fc],L=swapList(),name=`3d-photo-lab-stolidi-${o.shape}-xromata-x${np()}`;
+  const changes=L.slice(1).map(([z,c],i)=>({z,ext:i+2,col:c}));
+  const blob=await bambu3mf(M,cols,changes,'3D Photo Lab · '+ORN[o.shape].name),mb=(blob.size/1048576).toFixed(1);
+  const done=`Έτοιμο: ${name}.3mf (${mb} MB). Άνοιξέ το στο Bambu Studio: έχει ${cols.length} νήματα στα χρώματά σου και τις αλλαγές στα σωστά ύψη.`;
+  if(DL){await DL.save({filename:name+'.3mf',data:blob});say(done);return;}
+  if(inClaude){say('Η λήψη δεν είναι διαθέσιμη σε αυτή την προβολή. Άνοιξε το πρόγραμμα από τον υπολογιστή του εργαστηρίου.',true);return;}
+  const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name+'.3mf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);say(done);
+}
 $('export').addEventListener('click',async()=>{
   const b=$('export');b.disabled=true;say('Φτιάχνω το αρχείο…');await new Promise(r=>setTimeout(r,30));
   try{
@@ -859,6 +1021,7 @@ $('export').addEventListener('click',async()=>{
     if(isFrm()){const g=frmGrid(0,frmRes());data=stl(ornMesh(g,0,0,false));base=`3d-photo-lab-kadro-${S.frm.ori}`;
       if(S.frm.box)extra=[{name:base+'-kouti.stl',data:stl(frameMesh())}];}
     else if(isOrn()){const r=S.dim.res/2;let M=null;for(let p=0;p<np();p++){const g=ornGrid(p,r),dx=(p%2)*(g.w+6),dy=-(p/2|0)*(g.h+6),m=ornMesh(g,dx,dy,false);M=M?merge(M,m,0):m;}
+      if(isPaint()){await save3mf(M);b.disabled=false;return;}
       data=stl(M);base=`3d-photo-lab-stolidi-${S.orn.shape}-${S.orn.tech}-x${np()}`;if(isPaint())extra=[{name:base+'-allages-nimatos.txt',data:swapText()}];}
     else{const m=hmap(S.dim.res);data=stl(withLid(m,mesh(m)));base=`3d-photo-lab-${S.sec}-${S.prof}${S.lid.on?'-kapaki':''}`;}
     const mb=(data.length/1048576).toFixed(1);
@@ -877,7 +1040,7 @@ function renderOrn(){const o=S.orn;
   $('ornShapes').innerHTML=Object.keys(ORN).map(k=>`<button class="shape" data-k="${k}" aria-pressed="${k===o.shape}">${iconOrn(k)}<span>${ORN[k].name}</span></button>`).join('');
   $('tech').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===o.tech));
   $('techNote').textContent=o.tech==='paint'?'Η φωτογραφία βγαίνει σε 2–4 χρώματα νήματος και φαίνεται χωρίς φως, όπως μια ζωγραφιά.':'Λευκό στολίδι που αποκαλύπτει τη φωτογραφία όταν έχει φως από πίσω.';}
-function setMode(m){S.mode=m;$('mode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));if(S.sel>=np())S.sel=0;renderLayout();renderChips();renderOrn();schedule();}
+function setMode(m){S.mode=m;$('txtOn').checked=m==='orn'?S.txt.orn:S.txt.on;$('mode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));if(S.sel>=np())S.sel=0;renderLayout();renderChips();renderOrn();schedule();}
 $('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m);});
 $('ornShapes').addEventListener('click',e=>{const b=e.target.closest('.shape');if(!b)return;S.orn.shape=b.dataset.k;renderOrn();schedule();});
 $('tech').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.orn.tech=b.dataset.t;renderOrn();schedule();});
